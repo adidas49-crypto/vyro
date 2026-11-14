@@ -7,7 +7,8 @@
 <script>
 /* VYRO trailer page: plays one YouTube trailer with YouTube's official embedded player.
    VYRO on TVs runs from a local file, which YouTube's player will not accept as the embedding page; this page gives it a
-   real web address. It only relays play/pause/seek from VYRO and reports the player's state back. Nothing else. */
+   real web address. It only relays play/pause/seek/mute from VYRO and reports the player's state back. Nothing else.
+   m=1: start muted (VYRO's silent previews) · l=1: start again at the end (previews loop). */
 (function () {
   var q = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
   var id = /^[A-Za-z0-9_-]{6,20}$/.test(q.v || '') ? q.v : '', P = null, up = window.parent;
@@ -18,8 +19,8 @@
     P = new YT.Player('p', { videoId: id, host: 'https://www.youtube.com',
       playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, controls: q.c === '1' ? 1 : 0, hl: q.hl || 'en', origin: location.origin },
       events: {
-        onReady: function (e) { tell({ ev: 'ready' }); try { e.target.playVideo(); } catch (x) {} },
-        onStateChange: function (e) { tell({ ev: 'state', s: e.data, t: P.getCurrentTime ? P.getCurrentTime() : 0 }); },
+        onReady: function (e) { tell({ ev: 'ready' }); try { if (q.m === '1') e.target.mute(); e.target.playVideo(); } catch (x) {} },
+        onStateChange: function (e) { tell({ ev: 'state', s: e.data, t: P.getCurrentTime ? P.getCurrentTime() : 0 }); if (e.data === 0 && q.l === '1') { try { P.seekTo(0, true); P.playVideo(); } catch (x) {} } },
         onError: function (e) { tell({ ev: 'error', code: e.data }); }
       } });
     setInterval(function () { if (P && P.getCurrentTime) tell({ ev: 'time', t: P.getCurrentTime() }); }, 1000);
@@ -27,7 +28,7 @@
   window.addEventListener('message', function (e) {
     var d = null; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
     if (!d || !d.vyro || !P) return;
-    try { if (d.f === 'play') P.playVideo(); else if (d.f === 'pause') P.pauseVideo(); else if (d.f === 'seek') P.seekTo(Math.max(0, +d.t || 0), true); } catch (x) {}
+    try { if (d.f === 'play') P.playVideo(); else if (d.f === 'pause') P.pauseVideo(); else if (d.f === 'seek') P.seekTo(Math.max(0, +d.t || 0), true); else if (d.f === 'mute') P.mute(); else if (d.f === 'unmute') { P.unMute(); P.setVolume(80); } } catch (x) {}
   });
   var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
   s.onerror = function () { tell({ ev: 'error', code: 'api-blocked' }); };
