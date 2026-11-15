@@ -26,7 +26,7 @@
     window.addEventListener('message', function (e) {
       if (e.origin === V) {
         var d = null; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!d) return;
-        if (d.event === 'ready') { hook(); tell({ ev: 'ready' }); }
+        if (d.event === 'ready') { hook(); tell({ ev: 'ready' }); vp('setVolume', 0); vp('setMuted', true); vp('play'); setTimeout(function () { if (!on) vp('play'); }, 2500); }
         else if (d.event === 'playProgress' && d.data) { if (!on && d.data.seconds > 0.2) { on = true; tell({ ev: 'state', s: 1, t: d.data.seconds }); } tell({ ev: 'time', t: d.data.seconds }); }
         else if (d.event === 'ended' || d.event === 'finish') tell({ ev: 'state', s: 0 });
         else if (d.event === 'error') tell({ ev: 'error', code: 'vimeo' });
