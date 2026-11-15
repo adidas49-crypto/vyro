@@ -8,11 +8,37 @@
 /* VYRO trailer page: plays one YouTube trailer with YouTube's official embedded player.
    VYRO on TVs runs from a local file, which YouTube's player will not accept as the embedding page; this page gives it a
    real web address. It only relays play/pause/seek/mute from VYRO and reports the player's state back. Nothing else.
-   m=1: start muted (VYRO's silent previews) · l=1: start again at the end (previews loop). */
+   m=1: start muted (VYRO's silent previews) · l=1: start again at the end (previews loop) · vm=<id>: a Vimeo video instead. */
 (function () {
   var q = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
   var id = /^[A-Za-z0-9_-]{6,20}$/.test(q.v || '') ? q.v : '', P = null, up = window.parent;
   var tell = function (o) { o.vyro = 1; try { up.postMessage(JSON.stringify(o), '*'); } catch (e) {} };
+  /* vm=<number>: a Vimeo video in Vimeo's own player (TVs refuse it when VYRO's local page embeds it directly).
+     Same relay as for YouTube: state 1 = playing, state 0 = ended. */
+  if (/^\d{5,12}$/.test(q.vm || '')) {
+    var f = document.createElement('iframe'), V = 'https://player.vimeo.com';
+    f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('frameborder', '0'); f.id = 'p';
+    f.src = V + '/video/' + q.vm + '?autoplay=1&muted=1&loop=' + (q.l === '1' ? 1 : 0) + '&background=1&autopause=0&dnt=1&playsinline=1&title=0&byline=0&portrait=0';
+    var vp = function (m, v) { try { f.contentWindow.postMessage(JSON.stringify(v === undefined ? { method: m } : { method: m, value: v }), V); } catch (e) {} };
+    var hook = function () { vp('addEventListener', 'playProgress'); vp('addEventListener', 'play'); vp('addEventListener', 'ended'); vp('addEventListener', 'finish'); };
+    f.onload = hook; document.body.replaceChild(f, document.getElementById('p')); tell({ ev: 'page' });
+    var on = false;
+    window.addEventListener('message', function (e) {
+      if (e.origin === V) {
+        var d = null; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!d) return;
+        if (d.event === 'ready') { hook(); tell({ ev: 'ready' }); }
+        else if (d.event === 'playProgress' && d.data) { if (!on && d.data.seconds > 0.2) { on = true; tell({ ev: 'state', s: 1, t: d.data.seconds }); } tell({ ev: 'time', t: d.data.seconds }); }
+        else if (d.event === 'ended' || d.event === 'finish') tell({ ev: 'state', s: 0 });
+        else if (d.event === 'error') tell({ ev: 'error', code: 'vimeo' });
+        return;
+      }
+      var c = null; try { c = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (!c || !c.vyro) return;
+      if (c.f === 'play') vp('play'); else if (c.f === 'pause') vp('pause'); else if (c.f === 'seek') vp('setCurrentTime', Math.max(0, +c.t || 0));
+      else if (c.f === 'mute') { vp('setMuted', true); vp('setVolume', 0); } else if (c.f === 'unmute') { vp('setMuted', false); vp('setVolume', 0.8); }
+    });
+    return;
+  }
   if (!id) { tell({ ev: 'error', code: 'no-id' }); return; }
   tell({ ev: 'page' });
   window.onYouTubeIframeAPIReady = function () {
