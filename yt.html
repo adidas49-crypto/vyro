@@ -26,10 +26,12 @@
     window.addEventListener('message', function (e) {
       if (e.origin === V) {
         var d = null; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!d) return;
+        // what Vimeo's player says, passed on for VYRO's test screen (event names and error messages only)
+        var nm = d.event || d.method || ''; if (nm && nm !== 'playProgress' && nm !== 'timeupdate') tell({ ev: 'vlog', n: String(nm).slice(0, 30), m: d.data && (d.data.message || d.data.name) ? String(d.data.message || d.data.name).slice(0, 80) : '' });
         if (d.event === 'ready') { hook(); tell({ ev: 'ready' }); vp('setVolume', 0); vp('setMuted', true); vp('play'); setTimeout(function () { if (!on) vp('play'); }, 2500); }
         else if (d.event === 'playProgress' && d.data) { if (!on && d.data.seconds > 0.2) { on = true; tell({ ev: 'state', s: 1, t: d.data.seconds }); } tell({ ev: 'time', t: d.data.seconds }); }
         else if (d.event === 'ended' || d.event === 'finish') tell({ ev: 'state', s: 0 });
-        else if (d.event === 'error') tell({ ev: 'error', code: 'vimeo' });
+        else if (d.event === 'error') tell({ ev: 'error', code: 'vimeo ' + (d.data && (d.data.name || d.data.message) || '') });
         return;
       }
       var c = null; try { c = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
