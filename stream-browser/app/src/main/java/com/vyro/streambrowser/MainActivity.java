@@ -7,6 +7,8 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Message;
 import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -50,6 +52,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.URLEncoder;
@@ -63,14 +66,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.zip.GZIPInputStream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * VYRO Stream Browser: a WebView browser that lists the video sources a page loads (WebView request interception,
  * the page's own video elements and its resource timing), with Copy / Play externally / Send to VYRO.
- * It never changes a request or a page, never reads past DRM, sign-ins or other site protections, adds no ads,
- * and sends nothing anywhere except where you send a link yourself.
+ * It never reads past DRM, sign-ins or other site protections, adds no ads, and sends nothing anywhere except where you send a link
+ * yourself. Its ad blocker (on by default, off for any site you choose) stops requests to listed ad / tracker / malware domains,
+ * pop-ups, and redirects to listed domains.
  */
 public class MainActivity extends Activity {
 
@@ -87,6 +93,18 @@ public class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newFixedThreadPool(2);
     private final LinkedHashMap<String, MediaSource> found = new LinkedHashMap<>();
     private final Set<String> children = new HashSet<>();
+
+    // ad blocker
+    final AdBlock ads = new AdBlock();
+    final AtomicInteger blockedHere = new AtomicInteger();
+    volatile boolean adOn = true;
+    volatile String siteNow = "";
+    private volatile Set<String> adAllow = new HashSet<>();   // replaced whole, never edited (read on network threads)
+    private SharedPreferences prefs;
+    static final String AD_CSS = "(function(){if(document.getElementById('__vyroAdCss'))return;var s=document.createElement('style');s.id='__vyroAdCss';"
+            + "s.textContent='ins.adsbygoogle,.adsbygoogle,[id^=\"google_ads_\"],[id^=\"div-gpt-ad\"],iframe[src*=\"doubleclick.net\"],iframe[src*=\"googlesyndication\"],"
+            + "[data-ad-slot],[data-adunit],.ad-banner,.ad-container,.ad-slot,.adbox,.ads-box{display:none!important}';"
+            + "(document.head||document.documentElement).appendChild(s);})();";
 
     private FrameLayout root;
     private LinearLayout content, panel, panelList;
@@ -108,6 +126,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         detectJs = asset("detect.js");
+        prefs = getSharedPreferences("browser", MODE_PRIVATE);
+        adOn = prefs.getBoolean("adblock", true);
+        adAllow = new HashSet<>(prefs.getStringSet("adAllow", new HashSet<String>()));
+        pool.execute(() -> { try (InputStream in = new GZIPInputStream(getAssets().open("blocklist.txt.gz"))) { ads.load(in); } catch (Exception ignored) { } });
         buildUi();
         setupWebView();
         if (!handle(getIntent())) web.loadUrl(HOME);
@@ -225,7 +247,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
-        s.setSupportMultipleWindows(false);                 // pop-ups open in this tab (no new windows)
+        s.setSupportMultipleWindows(true);                  // pop-ups come to onCreateWindow: blocked, or opened in this tab
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setAllowFileAccess(false);                        // websites cannot read the phone's files (the app's own home page is an asset)
         s.setAllowContentAccess(false);
@@ -252,7 +274,11 @@ public class MainActivity extends Activity {
     static final class Client extends WebViewClient {
         private final MainActivity a;
         Client(MainActivity a) { this.a = a; }
-        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return a.external(r.getUrl()); }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            // a page sending you to a listed ad / malware site (a typed address is never stopped)
+            if (a.adActive() && a.ads.blocked(r.getUrl().toString())) { a.blockedHere.incrementAndGet(); a.toast("Ad blocker stopped a redirect to an ad site"); return true; }
+            return a.external(r.getUrl());
+        }
 
         @Override public void onPageStarted(WebView v, String url, Bitmap fav) {
             if (!sameDocument(url, a.pageUrl)) a.newPage(url);
@@ -260,13 +286,17 @@ public class MainActivity extends Activity {
             a.errorBar.setVisibility(View.GONE);
         }
 
-        @Override public void onPageFinished(WebView v, String url) { a.showAddress(url); a.poll(); }
+        @Override public void onPageFinished(WebView v, String url) { a.showAddress(url); a.poll(); if (a.adActive()) v.evaluateJavascript(AD_CSS, null); }
 
         @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { a.showAddress(url); }
 
         // detection 1: every request the WebView makes (read only; null = load it normally, unchanged)
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             final String u = r.getUrl().toString();
+            if (!r.isForMainFrame() && a.adActive() && a.ads.blocked(u)) {
+                a.blockedHere.incrementAndGet();
+                return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+            }
             if (MediaDetector.classify(u, null) != null) a.seenRequest(u);
             return null;
         }
@@ -285,6 +315,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** a pop-up allowed on this site: its address is opened in this tab, the extra window is thrown away */
+    static final class PopupCatcher extends WebViewClient {
+        private final MainActivity a;
+        PopupCatcher(MainActivity a) { this.a = a; }
+        @Override public boolean shouldOverrideUrlLoading(WebView t, WebResourceRequest r) { a.open(r.getUrl().toString()); t.destroy(); return true; }
+    }
+
     static final class Chrome extends WebChromeClient {
         private final MainActivity a;
         Chrome(MainActivity a) { this.a = a; }
@@ -298,6 +335,16 @@ public class MainActivity extends Activity {
         @Override public void onHideCustomView() { a.exitFullscreen(); }
 
         @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }   // no camera / microphone for websites
+
+        // pop-ups: blocked while the ad blocker is on for this site; otherwise opened in this tab
+        @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean gesture, Message result) {
+            if (a.adActive()) { a.blockedHere.incrementAndGet(); a.toast("Pop-up blocked"); return false; }
+            final WebView tmp = new WebView(view.getContext());
+            tmp.setWebViewClient(new PopupCatcher(a));
+            ((WebView.WebViewTransport) result.obj).setWebView(tmp);
+            result.sendToTarget();
+            return true;
+        }
     }
 
     // ------------------------------------------------------------------ navigation
@@ -377,6 +424,8 @@ public class MainActivity extends Activity {
 
     private void newPage(String url) {
         pageUrl = url == null ? "" : url;
+        siteNow = AdBlock.siteKey(pageUrl);
+        blockedHere.set(0);
         found.clear(); children.clear(); mse = false; checks = 0;
         refresh();
     }
@@ -416,6 +465,7 @@ public class MainActivity extends Activity {
     void add(String url, String mime, String how, int height) {
         String fmt = MediaDetector.classify(url, mime);
         if (fmt == null) return;
+        if (adActive() && ads.blocked(url)) return;          // video ads from listed ad servers are not "detected media"
         String k = MediaDetector.key(url);
         if (children.contains(k)) return;                  // a quality / audio playlist of a master already listed
         MediaSource s = found.get(k);
@@ -596,12 +646,27 @@ public class MainActivity extends Activity {
 
     private void menu(View anchor) {
         PopupMenu m = new PopupMenu(this, anchor);
-        m.getMenu().add(0, 1, 0, "Clear browsing data");
-        m.getMenu().add(0, 2, 1, "About");
+        String site = siteNow;
+        boolean web0 = web.getUrl() != null && web.getUrl().startsWith("http");
+        m.getMenu().add(0, 3, 0, adOn ? "Ad blocker: On (" + blockedHere.get() + " blocked on this page) · turn off" : "Ad blocker: Off · turn on");
+        if (adOn && web0 && !site.isEmpty())
+            m.getMenu().add(0, 4, 1, adAllow.contains(site) ? "Block ads on " + site + " again" : "Allow ads on " + site);
+        m.getMenu().add(0, 1, 2, "Clear browsing data");
+        m.getMenu().add(0, 2, 3, "About");
         m.setOnMenuItemClickListener(it -> {
-            if (it.getItemId() == 1) clearData();
+            if (it.getItemId() == 3) { adOn = !adOn; prefs.edit().putBoolean("adblock", adOn).apply(); toast(adOn ? "Ad blocker on" : "Ad blocker off"); web.reload(); }
+            else if (it.getItemId() == 4) {
+                Set<String> n = new HashSet<>(adAllow);
+                if (!n.remove(site)) n.add(site);
+                adAllow = n;
+                prefs.edit().putStringSet("adAllow", new HashSet<>(n)).apply();
+                toast(adAllow.contains(site) ? "Ads allowed on " + site : "Ads blocked on " + site);
+                web.reload();
+            }
+            else if (it.getItemId() == 1) clearData();
             else new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.app_name)
-                    .setMessage("Version " + versionName() + "\n\nLists the video sources a page loads and sends them to VYRO. No ads, analytics or tracking. Protected (DRM) streams and site sign-ins are never bypassed.")
+                    .setMessage("Version " + versionName() + "\n\nLists the video sources a page loads and sends them to VYRO. No ads, analytics or tracking. Protected (DRM) streams and site sign-ins are never bypassed."
+                            + "\n\nAd blocker: " + ads.size() + " ad, tracker and malware domains from StevenBlack/hosts (MIT licence, © Steven Black), plus pop-up blocking.")
                     .setPositiveButton("OK", null).show();
             return true;
         });
@@ -673,7 +738,11 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }
+    void toast(final String m) { ui.post(() -> Toast.makeText(this, m, Toast.LENGTH_SHORT).show()); }
+
+    boolean adActive() { return adOn && ads.size() > 0 && !adAllow.contains(siteNow); }
+
+    void open(String url) { if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) web.loadUrl(url); }
 
     private String asset(String name) {
         try (InputStream in = getAssets().open(name)) {

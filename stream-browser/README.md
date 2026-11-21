@@ -14,7 +14,16 @@ folded into it. HLS / DASH manifests are read once (with the page's cookies and 
 qualities they advertise; when none are advertised the app says **Quality unavailable**. DRM-protected manifests (SAMPLE-AES / FairPlay /
 Widevine / PlayReady, DASH `ContentProtection`) are shown as protected and cannot be sent or played externally.
 
-Not done: no DRM, sign-in or access-control bypass; no site-specific extraction; no ad blocking; no downloads; no analytics or tracking.
+## Ad blocker (1.1.0)
+On by default; menu → "Ad blocker" turns it off, "Allow ads on <site>" makes an exception for one site.
+- Requests to ad, tracker and malware domains are answered empty (list: StevenBlack/hosts unified, ~76,000 domains,
+  MIT licence, `assets/blocklist.txt.gz` + `assets/blocklist-LICENSE.txt`, plus a few pop-under networks). A domain blocks its sub-domains.
+- Pages cannot send you to a listed domain (redirects), and pop-up windows are blocked.
+- Empty ad boxes left on the page are hidden with a small style sheet.
+- Video ads served from listed ad servers are not shown as detected media.
+An address you type yourself is never blocked. Ads served from a site's own domain (and anti-ad-blocker scripts) are not handled.
+
+Not done: no DRM, sign-in or access-control bypass; no site-specific extraction; no downloads; no analytics or tracking.
 Cross-origin embedded players are only visible through their requests; pages that build streams from `blob:` addresses are only visible
 when their playlist request is.
 
@@ -33,7 +42,8 @@ The intent goes straight to VYRO Mobile (`com.mhs.mytv`) when it is installed, o
 VYRO Mobile is not in this repository. Its receiver is in VYRO Mobile integrated test build 61 and later (`MainActivity.linkFrom`):
 an `ACTION_SEND` `text/plain` intent filter; `EXTRA_TEXT` (build 61) and `com.vyro.extra.STREAM_URL` / `STREAM_TYPE` (build 62) are read,
 the link is checked again (direct MP4 / MKV / WebM, HLS, DASH; web pages, DRM and magnet links refused), then played with
-"Play on this phone" or sent with "Send to TV" through VYRO's existing Play on TV command. Each TV checks the link again before playing.
+"Play on this phone" or sent with "Send to TV" through VYRO's existing Play on TV command. Each TV checks the link again before playing;
+from build 63 the TV reports to the phone when it received the link, and why it could not play it.
 
 Whether a link plays on Android TV / Google TV, Samsung Tizen or LG webOS depends on that platform's player and on the site:
 links that only work with the site's cookies or Referer will be refused by the server when the TV asks for them.
@@ -41,3 +51,4 @@ links that only work with the site's cookies or Referer will be refused by the s
 ## Build
 GitHub Actions: `.github/workflows/vyro-browser-apk.yml` (Java 17, Android SDK 34, Gradle 8.7, `testDebugUnitTest`, `assembleDebug`),
 artifact `vyro-stream-browser-debug-apk` → `app-debug.apk` (debug-signed).
+Update the blocklist: download StevenBlack/hosts, keep the domain column, gzip it into `app/src/main/assets/blocklist.txt.gz`.
