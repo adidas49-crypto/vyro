@@ -236,58 +236,68 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         // no addJavascriptInterface: nothing in the app can be called from a website
 
-        web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return external(r.getUrl()); }
+        web.setWebViewClient(new Client(this));
 
-            @Override public void onPageStarted(WebView v, String url, Bitmap fav) {
-                if (!sameDocument(url, pageUrl)) newPage(url);
-                showAddress(url);
-                errorBar.setVisibility(View.GONE);
-            }
-
-            @Override public void onPageFinished(WebView v, String url) { showAddress(url); poll(); }
-
-            @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { showAddress(url); }
-
-            // detection 1: every request the WebView makes (read only; null = load it normally, unchanged)
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                final String u = r.getUrl().toString();
-                if (MediaDetector.classify(u, null) != null) ui.post(() -> add(u, null, "request", 0));
-                return null;
-            }
-
-            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) showError("This page could not be loaded: " + e.getDescription() + ". Tap to try again.");
-            }
-
-            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
-                if (r.isForMainFrame() && e.getStatusCode() >= 400) showError("The site answered with error " + e.getStatusCode() + ". Tap to try again.");
-            }
-
-            @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
-                h.cancel();   // never continue past an invalid certificate
-                showError("This site's security certificate is not valid, so the page was not opened.");
-            }
-        });
-
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView v, int p) {
-                progress.setProgress(p);
-                progress.setVisibility(p >= 100 ? View.INVISIBLE : View.VISIBLE);
-            }
-
-            @Override public void onShowCustomView(View view, CustomViewCallback cb) { enterFullscreen(view, cb); }
-
-            @Override public void onHideCustomView() { exitFullscreen(); }
-
-            @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }   // no camera / microphone for websites
-        });
+        web.setWebChromeClient(new Chrome(this));
 
         // a link the site offers as a video download: listed like any other source (nothing is downloaded)
         web.setDownloadListener((url, ua, cd, mime, len) -> {
             if (MediaDetector.classify(url, mime) != null) { add(url, mime, "download link", 0); toast("Video added to the detected media"); }
             else toast("Downloads are not supported in VYRO Stream Browser");
         });
+    }
+
+
+    /* the WebView's clients and the poll timer are static nested classes holding the activity (no inner-class constructors) */
+    static final class Client extends WebViewClient {
+        private final MainActivity a;
+        Client(MainActivity a) { this.a = a; }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return a.external(r.getUrl()); }
+
+        @Override public void onPageStarted(WebView v, String url, Bitmap fav) {
+            if (!sameDocument(url, a.pageUrl)) a.newPage(url);
+            a.showAddress(url);
+            a.errorBar.setVisibility(View.GONE);
+        }
+
+        @Override public void onPageFinished(WebView v, String url) { a.showAddress(url); a.poll(); }
+
+        @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { a.showAddress(url); }
+
+        // detection 1: every request the WebView makes (read only; null = load it normally, unchanged)
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            final String u = r.getUrl().toString();
+            if (MediaDetector.classify(u, null) != null) a.seenRequest(u);
+            return null;
+        }
+
+        @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+            if (r.isForMainFrame()) a.showError("This page could not be loaded: " + e.getDescription() + ". Tap to try again.");
+        }
+
+        @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+            if (r.isForMainFrame() && e.getStatusCode() >= 400) a.showError("The site answered with error " + e.getStatusCode() + ". Tap to try again.");
+        }
+
+        @Override public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
+            h.cancel();   // never continue past an invalid certificate
+            a.showError("This site's security certificate is not valid, so the page was not opened.");
+        }
+    }
+
+    static final class Chrome extends WebChromeClient {
+        private final MainActivity a;
+        Chrome(MainActivity a) { this.a = a; }
+        @Override public void onProgressChanged(WebView v, int p) {
+            a.progress.setProgress(p);
+            a.progress.setVisibility(p >= 100 ? View.INVISIBLE : View.VISIBLE);
+        }
+
+        @Override public void onShowCustomView(View view, CustomViewCallback cb) { a.enterFullscreen(view, cb); }
+
+        @Override public void onHideCustomView() { a.exitFullscreen(); }
+
+        @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }   // no camera / microphone for websites
     }
 
     // ------------------------------------------------------------------ navigation
@@ -372,7 +382,13 @@ public class MainActivity extends Activity {
     }
 
     /** detection 2 and 3: the page's video elements (also ones its scripts add later) and its resource timing, read every 2 s */
-    private final Runnable pollTask = new Runnable() { @Override public void run() { poll(); if (polling) ui.postDelayed(this, 2000); } };
+    private final Runnable pollTask = new PollTask(this);
+
+    static final class PollTask implements Runnable {
+        private final MainActivity a;
+        PollTask(MainActivity a) { this.a = a; }
+        @Override public void run() { a.poll(); if (a.polling) a.ui.postDelayed(this, 2000); }
+    }
 
     private void poll() {
         String u = web.getUrl();
@@ -392,6 +408,9 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
         });
     }
+
+    /** detection 1, from the WebView's network thread: handled on the UI thread */
+    void seenRequest(final String u) { ui.post(() -> add(u, null, "request", 0)); }
 
     /** One sighting of a media address; duplicates (same host + path) are merged. */
     void add(String url, String mime, String how, int height) {
