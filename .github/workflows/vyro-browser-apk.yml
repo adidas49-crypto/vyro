@@ -1,0 +1,71 @@
+name: VYRO Stream Browser APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'stream-browser/**'
+      - '.github/workflows/vyro-browser-apk.yml'
+  pull_request:
+    paths:
+      - 'stream-browser/**'
+      - '.github/workflows/vyro-browser-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stream-browser
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: SDK platform and build tools
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Unit tests (media detection, duplicates, manifests)
+        run: gradle --no-daemon testDebugUnitTest --stacktrace
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug --stacktrace
+
+      - name: Check the APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          ls -l "$APK"
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
+          "$AAPT" dump permissions "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyro-stream-browser-debug-apk
+          path: stream-browser/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyro-stream-browser-test-report
+          path: stream-browser/app/build/reports/tests/
+          if-no-files-found: ignore

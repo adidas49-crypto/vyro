@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.vyro.streambrowser'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.vyro.streambrowser"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // no libraries in the app itself: no analytics, ads or tracking SDKs
+    testImplementation 'junit:junit:4.13.2'
+}
