@@ -29,11 +29,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
+      - name: Android SDK (platform 34, build tools 34.0.0)
         uses: android-actions/setup-android@v3
-
-      - name: SDK platform and build tools
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        with:
+          # the default list includes the retired "tools" package, which sdkmanager no longer finds
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          log-accepted-android-sdk-licenses: false
 
       - name: Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
