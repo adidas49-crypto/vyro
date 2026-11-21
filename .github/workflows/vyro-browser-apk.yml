@@ -71,7 +71,12 @@ jobs:
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
           "$AAPT" dump badging "$APK" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:"
           "$AAPT" dump permissions "$APK"
-          unzip -l "$APK" | grep -E "classes.dex|assets/(detect.js|home.html)"
+          unzip -l "$APK" | grep -E "classes[0-9]*\.dex|assets/(detect.js|home.html)"
+          # the app's own classes must be in the APK
+          rm -rf dexchk && mkdir dexchk && unzip -q -o "$APK" 'classes*.dex' -d dexchk
+          for c in MainActivity MediaDetector MediaSource ManifestFetcher; do
+            grep -qa "Lcom/vyro/streambrowser/$c;" dexchk/classes*.dex && echo "dex has $c" || { echo "MISSING $c"; exit 1; }
+          done
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
