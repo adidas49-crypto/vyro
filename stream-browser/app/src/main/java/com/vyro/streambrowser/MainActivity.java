@@ -101,10 +101,12 @@ public class MainActivity extends Activity {
     volatile String siteNow = "";
     private volatile Set<String> adAllow = new HashSet<>();   // replaced whole, never edited (read on network threads)
     private SharedPreferences prefs;
-    static final String AD_CSS = "(function(){if(document.getElementById('__vyroAdCss'))return;var s=document.createElement('style');s.id='__vyroAdCss';"
-            + "s.textContent='ins.adsbygoogle,.adsbygoogle,[id^=\"google_ads_\"],[id^=\"div-gpt-ad\"],iframe[src*=\"doubleclick.net\"],iframe[src*=\"googlesyndication\"],"
-            + "[data-ad-slot],[data-adunit],.ad-banner,.ad-container,.ad-slot,.adbox,.ads-box{display:none!important}';"
-            + "(document.head||document.documentElement).appendChild(s);})();";
+    final Filters filters = new Filters();                  // EasyList + EasyPrivacy
+    private volatile boolean filtersReady;
+    private String hideSite, hideJs;                         // the element-hiding script, built once per site
+    // common ad boxes the lists' generic rules leave out
+    static final String EXTRA_HIDE = "ins.adsbygoogle,.adsbygoogle,[id^=\"google_ads_\"],[id^=\"div-gpt-ad\"],iframe[src*=\"doubleclick.net\"],"
+            + "iframe[src*=\"googlesyndication\"],[data-ad-slot],[data-adunit],.ad-banner,.ad-container,.ad-slot,.adbox,.ads-box{display:none!important}\n";
 
     private FrameLayout root;
     private LinearLayout content, panel, panelList;
@@ -129,7 +131,15 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("browser", MODE_PRIVATE);
         adOn = prefs.getBoolean("adblock", true);
         adAllow = new HashSet<>(prefs.getStringSet("adAllow", new HashSet<String>()));
-        pool.execute(() -> { try (InputStream in = new GZIPInputStream(getAssets().open("blocklist.txt.gz"))) { ads.load(in); } catch (Exception ignored) { } });
+        pool.execute(() -> {
+            try (InputStream in = new GZIPInputStream(getAssets().open("blocklist.txt.gz"))) { ads.load(in); } catch (Exception ignored) { }
+            try {
+                Filters f = filters;
+                for (String n : new String[] { "easylist.txt.gz", "easyprivacy.txt.gz" })
+                    try (InputStream in = new GZIPInputStream(getAssets().open(n))) { f.load(in); }
+                filtersReady = true;
+            } catch (Exception ignored) { }
+        });
         buildUi();
         setupWebView();
         if (!handle(getIntent())) web.loadUrl(HOME);
@@ -275,8 +285,19 @@ public class MainActivity extends Activity {
         private final MainActivity a;
         Client(MainActivity a) { this.a = a; }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-            // a page sending you to a listed ad / malware site (a typed address is never stopped)
-            if (a.adActive() && a.ads.blocked(r.getUrl().toString())) { a.blockedHere.incrementAndGet(); a.toast("Ad blocker stopped a redirect to an ad site"); return true; }
+            String to = r.getUrl().toString();
+            if (a.adActive() && r.isForMainFrame()) {
+                // a page sending you to a listed ad / malware site (an address you type is never stopped)
+                if (a.ads.blocked(to)) { a.blockedHere.incrementAndGet(); a.toast("Ad blocker stopped a redirect to an ad site"); return true; }
+                // a page jumping to another site by itself (no tap, not a server redirect): the usual pop-under / click-jack trick
+                String from = a.pageUrl;
+                if (!r.hasGesture() && !r.isRedirect() && from.startsWith("http") && to.startsWith("http")
+                        && !Filters.site(AdBlock.hostOf(to)).equals(Filters.site(AdBlock.hostOf(from)))) {
+                    a.blockedHere.incrementAndGet();
+                    a.toast("Blocked an automatic jump to " + AdBlock.hostOf(to) + " (allow ads on this site to permit it)");
+                    return true;
+                }
+            }
             return a.external(r.getUrl());
         }
 
@@ -286,14 +307,17 @@ public class MainActivity extends Activity {
             a.errorBar.setVisibility(View.GONE);
         }
 
-        @Override public void onPageFinished(WebView v, String url) { a.showAddress(url); a.poll(); if (a.adActive()) v.evaluateJavascript(AD_CSS, null); }
+        @Override public void onPageFinished(WebView v, String url) { a.showAddress(url); a.poll(); a.hideAds(); }
+
+        @Override public void onPageCommitVisible(WebView v, String url) { a.hideAds(); }
 
         @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) { a.showAddress(url); }
 
         // detection 1: every request the WebView makes (read only; null = load it normally, unchanged)
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             final String u = r.getUrl().toString();
-            if (!r.isForMainFrame() && a.adActive() && a.ads.blocked(u)) {
+            if (!r.isForMainFrame() && a.adActive() && (a.ads.blocked(u)
+                    || a.filtersReady && a.filters.blocks(u, a.pageUrl, Filters.typeOf(u, r.getRequestHeaders().get("Accept"), false)))) {
                 a.blockedHere.incrementAndGet();
                 return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
             }
@@ -442,6 +466,7 @@ public class MainActivity extends Activity {
     private void poll() {
         String u = web.getUrl();
         if (u == null || !(u.startsWith("https://") || u.startsWith("http://")) || detectJs.isEmpty()) return;
+        hideAds();
         web.evaluateJavascript(detectJs, value -> {
             try {
                 Object o = new JSONTokener(value).nextValue();
@@ -465,7 +490,7 @@ public class MainActivity extends Activity {
     void add(String url, String mime, String how, int height) {
         String fmt = MediaDetector.classify(url, mime);
         if (fmt == null) return;
-        if (adActive() && ads.blocked(url)) return;          // video ads from listed ad servers are not "detected media"
+        if (adActive() && (ads.blocked(url) || filtersReady && filters.blocks(url, pageUrl, Filters.MEDIA))) return;   // video ads are not "detected media"
         String k = MediaDetector.key(url);
         if (children.contains(k)) return;                  // a quality / audio playlist of a master already listed
         MediaSource s = found.get(k);
@@ -666,7 +691,9 @@ public class MainActivity extends Activity {
             else if (it.getItemId() == 1) clearData();
             else new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.app_name)
                     .setMessage("Version " + versionName() + "\n\nLists the video sources a page loads and sends them to VYRO. No ads, analytics or tracking. Protected (DRM) streams and site sign-ins are never bypassed."
-                            + "\n\nAd blocker: " + ads.size() + " ad, tracker and malware domains from StevenBlack/hosts (MIT licence, © Steven Black), plus pop-up blocking.")
+                            + "\n\nAd blocker: " + filters.networkRules() + " blocking rules and " + filters.hidingRules() + " hiding rules from EasyList and EasyPrivacy"
+                            + " (easylist.to; GPLv3 / CC BY-SA 3.0), " + ads.size() + " ad, tracker and malware domains from StevenBlack/hosts (MIT licence, © Steven Black),"
+                            + " plus pop-up and automatic-redirect blocking.")
                     .setPositiveButton("OK", null).show();
             return true;
         });
@@ -740,7 +767,31 @@ public class MainActivity extends Activity {
 
     void toast(final String m) { ui.post(() -> Toast.makeText(this, m, Toast.LENGTH_SHORT).show()); }
 
-    boolean adActive() { return adOn && ads.size() > 0 && !adAllow.contains(siteNow); }
+    boolean adActive() { return adOn && (ads.size() > 0 || filtersReady) && !adAllow.contains(siteNow); }
+
+    /** element hiding: the lists' style sheet for this site, added once per page (checked cheaply first, as pages are polled) */
+    void hideAds() {
+        if (!adActive() || !filtersReady) return;
+        final String page = pageUrl;
+        if (!page.startsWith("http")) return;
+        web.evaluateJavascript("!!document.getElementById('__vyroAdCss')", v -> {
+            if ("true".equals(v) || !sameDocument(page, pageUrl)) return;
+            pool.execute(() -> {
+                final String js = hideScript(page);
+                if (js != null) ui.post(() -> { if (sameDocument(page, pageUrl) && adActive()) web.evaluateJavascript(js, null); });
+            });
+        });
+    }
+
+    private synchronized String hideScript(String page) {
+        String site = AdBlock.siteKey(page);
+        if (site.equals(hideSite)) return hideJs;
+        String css = filters.pageAllowed(page, Filters.DOCUMENT) ? "" : filters.css(page) + EXTRA_HIDE;
+        hideSite = site;
+        hideJs = css.isEmpty() ? null : "(function(){if(document.getElementById('__vyroAdCss'))return;var s=document.createElement('style');s.id='__vyroAdCss';s.textContent="
+                + JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})();";
+        return hideJs;
+    }
 
     void open(String url) { if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) web.loadUrl(url); }
 

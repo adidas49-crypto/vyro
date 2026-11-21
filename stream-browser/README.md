@@ -14,14 +14,18 @@ folded into it. HLS / DASH manifests are read once (with the page's cookies and 
 qualities they advertise; when none are advertised the app says **Quality unavailable**. DRM-protected manifests (SAMPLE-AES / FairPlay /
 Widevine / PlayReady, DASH `ContentProtection`) are shown as protected and cannot be sent or played externally.
 
-## Ad blocker (1.1.0)
+## Ad blocker (1.2.0)
 On by default; menu → "Ad blocker" turns it off, "Allow ads on <site>" makes an exception for one site.
-- Requests to ad, tracker and malware domains are answered empty (list: StevenBlack/hosts unified, ~76,000 domains,
-  MIT licence, `assets/blocklist.txt.gz` + `assets/blocklist-LICENSE.txt`, plus a few pop-under networks). A domain blocks its sub-domains.
-- Pages cannot send you to a listed domain (redirects), and pop-up windows are blocked.
-- Empty ad boxes left on the page are hidden with a small style sheet.
-- Video ads served from listed ad servers are not shown as detected media.
-An address you type yourself is never blocked. Ads served from a site's own domain (and anti-ad-blocker scripts) are not handled.
+- **EasyList + EasyPrivacy** (`assets/easylist.txt.gz`, `assets/easyprivacy.txt.gz`, ~107,000 blocking and ~24,000 hiding rules;
+  GPLv3 / CC BY-SA 3.0), run by `Filters.java`: `||host^`, path patterns, `*` / `^` / `|`, the options script, image, stylesheet,
+  subdocument, media, font, xmlhttprequest, other, third-party, domain=, match-case, `@@` exceptions including `$document`,
+  `$elemhide`, `$generichide`, and element hiding (`##`, `site##`, `#@#`). Rules it cannot follow exactly (regular expressions,
+  `$redirect`, `$csp`, `$removeparam`, scriptlets, extended CSS) are left out rather than guessed.
+- **StevenBlack/hosts** (`assets/blocklist.txt.gz`, ~76,000 ad / tracker / malware domains, MIT).
+- Pop-ups are blocked; a page cannot jump to another site by itself (no tap, not a server redirect) or redirect to a listed domain.
+- Video ads from blocked servers are not shown as detected media. An address you type yourself is never blocked.
+- Not done: no anti-ad-blocker evasion. Sites that refuse ad blockers need "Allow ads on <site>".
+Licences: `assets/blocklist-LICENSE.txt`. Update the lists by replacing the three `.gz` files.
 
 Not done: no DRM, sign-in or access-control bypass; no site-specific extraction; no downloads; no analytics or tracking.
 Cross-origin embedded players are only visible through their requests; pages that build streams from `blob:` addresses are only visible

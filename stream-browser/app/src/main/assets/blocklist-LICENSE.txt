@@ -18,3 +18,10 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+blocklist.txt.gz: StevenBlack/hosts (unified hosts: adware + malware), https://github.com/StevenBlack/hosts, MIT licence above.
+
+easylist.txt.gz, easyprivacy.txt.gz: EasyList and EasyPrivacy, https://easylist.to/
+by the EasyList authors, dual-licensed under the GNU General Public License v3 (https://www.gnu.org/licenses/gpl-3.0.html)
+and Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Shipped unmodified (gzip-compressed).
