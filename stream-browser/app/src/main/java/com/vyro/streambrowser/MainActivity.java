@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("browser", MODE_PRIVATE);
         adOn = prefs.getBoolean("adblock", true);
         adAllow = new HashSet<>(prefs.getStringSet("adAllow", new HashSet<String>()));
+        askRedirects = prefs.getBoolean("askRedirects", true);
         pool.execute(() -> {
             try (InputStream in = new GZIPInputStream(getAssets().open("blocklist.txt.gz"))) { ads.load(in); } catch (Exception ignored) { }
             try {
@@ -286,6 +287,12 @@ public class MainActivity extends Activity {
         Client(MainActivity a) { this.a = a; }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String to = r.getUrl().toString();
+            // 1.3.0: magnet links are not opened; redirects to another site are asked about first (Follow / Stay)
+            if (to.regionMatches(true, 0, "magnet:", 0, 7)) { a.magnetNotice(); return true; }
+            if (r.isForMainFrame() && !(a.adActive() && a.ads.blocked(to))) {
+                String d = Redirects.decide(a.pageUrl, to, r.isRedirect(), r.hasGesture(), a.askRedirects);
+                if (Redirects.ASK.equals(d)) { a.askRedirect(a.pageUrl, to); return true; }
+            }
             if (a.adActive() && r.isForMainFrame()) {
                 // a page sending you to a listed ad / malware site (an address you type is never stopped)
                 if (a.ads.blocked(to)) { a.blockedHere.incrementAndGet(); a.toast("Ad blocker stopped a redirect to an ad site"); return true; }
@@ -392,8 +399,41 @@ public class MainActivity extends Activity {
     }
 
     /** Links that are not web pages (mail, phone, app links) go to the app that handles them; intent: links only use their web fallback. */
+    // ------------------------------------------------------------------ 1.3.0: redirects and magnet links
+
+    boolean askRedirects = true;
+    private AlertDialog redirectDlg;
+
+    /** a page wants to send you to another site: where it goes, and Follow or Stay (asked again at each further step) */
+    void askRedirect(final String from, final String to) {
+        ui.post(() -> {
+            if (redirectDlg != null && redirectDlg.isShowing()) redirectDlg.dismiss();
+            String fh = AdBlock.hostOf(from), th = AdBlock.hostOf(to);
+            redirectDlg = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Go to " + (th.isEmpty() ? "another site" : th) + "?")
+                    .setMessage((fh.isEmpty() ? "This link" : fh) + " wants to send you to:\n\n" + (to.length() > 400 ? to.substring(0, 400) + "…" : to)
+                            + "\n\nFollow it, or stay where you are. If it goes on to another site, you'll be asked again.")
+                    .setPositiveButton("Follow", (d, w) -> web.loadUrl(to))
+                    .setNegativeButton("Stay", null)
+                    .setNeutralButton("Copy address", (d, w) -> {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Address", to));
+                        toast("Address copied");
+                    })
+                    .show();
+        });
+    }
+
+    void magnetNotice() {
+        ui.post(() -> new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Magnet link not opened")
+                .setMessage("This is a torrent (magnet) link. VYRO Stream Browser doesn't open or download torrents.")
+                .setPositiveButton("OK", null).show());
+    }
+
     private boolean external(Uri u) {
         String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        if (sc.equals("magnet")) { magnetNotice(); return true; }
         if (sc.equals("http") || sc.equals("https")) return false;
         if (sc.equals("intent")) {
             try {
@@ -676,6 +716,7 @@ public class MainActivity extends Activity {
         m.getMenu().add(0, 3, 0, adOn ? "Ad blocker: On (" + blockedHere.get() + " blocked on this page) · turn off" : "Ad blocker: Off · turn on");
         if (adOn && web0 && !site.isEmpty())
             m.getMenu().add(0, 4, 1, adAllow.contains(site) ? "Block ads on " + site + " again" : "Allow ads on " + site);
+        m.getMenu().add(0, 5, 2, askRedirects ? "Ask before going to another site: On · turn off" : "Ask before going to another site: Off · turn on");
         m.getMenu().add(0, 1, 2, "Clear browsing data");
         m.getMenu().add(0, 2, 3, "About");
         m.setOnMenuItemClickListener(it -> {
@@ -688,6 +729,7 @@ public class MainActivity extends Activity {
                 toast(adAllow.contains(site) ? "Ads allowed on " + site : "Ads blocked on " + site);
                 web.reload();
             }
+            else if (it.getItemId() == 5) { askRedirects = !askRedirects; prefs.edit().putBoolean("askRedirects", askRedirects).apply(); toast(askRedirects ? "You'll be asked before a page sends you to another site" : "Pages may send you to other sites without asking"); }
             else if (it.getItemId() == 1) clearData();
             else new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.app_name)
                     .setMessage("Version " + versionName() + "\n\nLists the video sources a page loads and sends them to VYRO. No ads, analytics or tracking. Protected (DRM) streams and site sign-ins are never bypassed."
