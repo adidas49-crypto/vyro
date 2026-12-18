@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '7.16.1';
-  var BUILD = 'Integrated test build 87.1 · 18 Dec 2026';   // shown in About and Diagnostics; not a release
+  var VERSION = '7.17.0';
+  var BUILD = 'Integrated test build 88 · 18 Dec 2026';   // shown in About and Diagnostics; not a release
   var IS_TV = typeof tizen !== 'undefined';
   var AV = (typeof webapis !== 'undefined' && webapis.avplay) ? webapis.avplay : null;
   var DEMO = /demo/.test(location.hash);
@@ -3365,7 +3365,7 @@
       var lab = Trailer.lab || { k: t('Trailer'), it: (Detail.it && isShown('modal')) ? Detail.it : null }, lit = lab.it, nm = lab.txt || (lit ? cleanName(lit.name) : ''), tl = lit && Tall.peek(lit);
       var who = tl && tl.l ? '<img class="ytlogo" src="' + esc(IMG + 'w500' + tl.l) + '" alt="' + esc(nm) + '">' : (nm ? '<span>' + esc(nm) + '</span>' : '');
       bar.innerHTML = '<div class="ytt"><b>' + esc(lab.k) + '</b>' + who + '</div>' +
-        (TOUCH ? '<div class="ytx" data-x="1">✕</div>' : '<div class="yth">' + esc(Trailer.rc ? t('▲ YouTube\'s buttons (Skip ad) · OK pause · ◀▶ 10 s · Back close') : t('OK pause · ◀▶ 10 s · Back close')) + '</div>');
+        (TOUCH ? '<div class="ytx" data-x="1">✕</div>' : '<div class="yth">' + esc(Trailer.rc ? ((IS_TV || WEBOS) ? t('▲ open in the YouTube app (Skip ad there) · OK pause · ◀▶ 10 s · Back close') : t('▲ YouTube\'s buttons (Skip ad) · OK pause · ◀▶ 10 s · Back close')) : t('OK pause · ◀▶ 10 s · Back close')) + '</div>');
       var x = bar.querySelector('.ytx'); if (x) x.onclick = function () { Trailer.close(); };
       clearTimeout(Trailer.T);
       // the trailer page did not answer at all (not set up yet, or no internet to it): straight to YouTube's player instead
@@ -3425,7 +3425,9 @@
     },
     key: function (k) {
       if (Trailer.handed) { Trailer.takeBack(); if (k !== K.BACK && k !== K.ESC) return; }
-      if ((Trailer.hl || Trailer.rc) && k === K.U) { Trailer.handOver(); return; }
+      // build 88: ▲ opens the same video in the TV's YouTube app (its Skip ad works with the remote). The old handover into
+      // YouTube's player inside VYRO didn't work: the TV never passed the remote into it (and its Skip needs a keyboard's Tab).
+      if ((Trailer.hl || Trailer.rc) && k === K.U) { if (IS_TV || WEBOS) { Trailer.hl = false; Trailer.app(); } else Trailer.handOver(); return; }
       if (k === K.BACK || k === K.ESC || k === K.BS || k === K.STOP) Trailer.close();
       else if (Trailer.via === 'vimeo') { if (k === K.OK || k === K.PLAY || k === K.PAUSE || k === K.PP) { try { $('ytf').contentWindow.postMessage(JSON.stringify({ method: Trailer.st === 1 ? 'pause' : 'play' }), 'https://player.vimeo.com'); Trailer.st = Trailer.st === 1 ? 2 : 1; } catch (e) {} } }
       else if (k === K.OK || k === K.PLAY || k === K.PAUSE || k === K.PP) Trailer.cmd(Trailer.st === 1 ? 'pauseVideo' : 'playVideo');
@@ -8980,7 +8982,7 @@
             if (!ok) return fin(t('Could not store the update on this device.'));
             Store.set('updMax', +m.seq); Store.set('updPend', { seq: +m.seq, v: m.v });
             if (TOUCH && !IS_TV && !WEBOS && !ATV) { fin(t('Update {v} installed. Restarting VYRO…', { v: m.v })); setTimeout(function () { location.reload(); }, 1200); }
-            else fin(Upd.readyTxt());
+            else { fin(Upd.readyTxt()); Upd.restartBtn(); }
           });
         }
         var n = names[i++], f = m.files[n];
@@ -8996,6 +8998,13 @@
       next();
     },
     pend: function () { var p = Store.get('updPend', null); return p && +p.seq > Upd.seq() ? p : null; },
+    // build 88: "Restart VYRO now" under Check for updates once an update is ready (otherwise it starts next time VYRO opens)
+    restartBtn: function () {
+      var r = Upd.row; if (!r || !r.parentNode || !Upd.pend() || r.parentNode.querySelector('.upd-rs')) return;
+      var b = Set.rowEl(el('div', ''), { icon: 'refresh', title: t('Restart VYRO now'), desc: t('Starts version {v} straight away.', { v: Upd.pend().v }), cls: 'upd-rs' });
+      b._ok = function () { if (Player.on) Player.stop && Player.stop(); location.reload(); };
+      r.parentNode.insertBefore(b, r.nextSibling);
+    },
     readyTxt: function () { var p = Upd.pend(); return p ? t('Update {v} is ready. It starts the next time you open VYRO.', { v: p.v }) : ''; },
     // build 87.1: a new app (APK) is downloaded by the phone's browser and installed the normal way (tap the download, then
     // Install). Android itself refuses it unless it carries VYRO's own signature. (An in-app installer made Play Protect warn.)
@@ -9375,6 +9384,7 @@
         // build 87: updates without reinstalling
         g = Set.grp(box, t('Updates'));
         var ur = Set.action(g, { icon: 'refresh', title: t('Check for updates'), desc: Upd.msg || Upd.readyTxt() || t('Checks, downloads and safely installs the newest VYRO. Nothing happens unless you press this.'), fn: function (r) { Upd.check(r); } }); Upd.row = ur;
+        Upd.restartBtn();
         Set.select(g, { icon: 'settings', title: t('Update channel'), options: [['stable', t('Stable (recommended)')], ['test', t('Test (newest builds first)')]], get: Upd.ch, set: function (v) { Store.set('updCh', v); } });
         if (WEBOS) {
           g = Set.grp(box, t('LG Developer Mode'));
@@ -15508,7 +15518,7 @@
         Trailer.hl = true; Trailer.rc = !TOUCH; Preview.stop();
         var mt = Detail.match; Trailer.lab = { k: t('Highlights'), txt: mt && mt.h && mt.a ? mt.h.n + ' v ' + mt.a.n : (v.title || '') };
         if (ANDROID) { try { if (window.AndroidBridge.trailer) { Hl.nat = true; window.AndroidBridge.trailer(v.id); Orient.yt = true; Orient.set(); if (ATV) toast(t('▲ hands the remote to YouTube\'s player (e.g. Skip ad) · Back returns'), 4000); return; } } catch (e) {} }
-        Trailer.embed(v.id); if (!TOUCH) toast(t('▲ hands the remote to YouTube\'s player (e.g. Skip ad)'), 3500); return;
+        Trailer.embed(v.id); return;
       }
       Player.vod({ kind: 'movie', id: 'hl-' + String(v.url).length + '-' + Hl.clean(v.title).slice(0, 20), name: v.title || t('Highlights'), url: v.url, xl: 1, priv: 1, hl: 1 });
     },
