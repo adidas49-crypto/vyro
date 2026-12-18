@@ -8873,7 +8873,10 @@
   };
   var Upd = {
     base: function () { var b = CFG.updBase || ''; return /^https:\/\//.test(b) ? b.replace(/\/?$/, '/') : ''; },
-    ch: function () { return Store.get('updCh', 'stable') === 'test' ? 'test' : 'stable'; },
+    // build 87: your own devices (signed in to your VYRO account) are on the test channel unless you change it; everyone else
+    // (friends) is on stable. The account is recognised by a fingerprint of its email, not the email itself.
+    OWNER: '8755a45b1a2db84f',
+    ch: function () { var v = Store.get('updCh', ''); if (v === 'test' || v === 'stable') return v; return Sync.user && Sync.user.email && SMap.h(String(Sync.user.email).toLowerCase()) === Upd.OWNER ? 'test' : 'stable'; },
     seq: function () { return +window.VYRO_SEQ || +window.VYRO_BUILTIN_SEQ || 0; },
     K: UPD_KEYS,
     ready: function () { return !!(Upd.base() && (Upd.K.main || Upd.K.backup)); },
