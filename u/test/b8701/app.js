@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '7.16.0';
-  var BUILD = 'Integrated test build 87 · 18 Dec 2026';   // shown in About and Diagnostics; not a release
+  var VERSION = '7.16.1';
+  var BUILD = 'Integrated test build 87.1 · 18 Dec 2026';   // shown in About and Diagnostics; not a release
   var IS_TV = typeof tizen !== 'undefined';
   var AV = (typeof webapis !== 'undefined' && webapis.avplay) ? webapis.avplay : null;
   var DEMO = /demo/.test(location.hash);
@@ -8866,7 +8866,7 @@
      has seen, downloads each file and checks its SHA-256, and only then stores it. The stored version starts the next time
      VYRO opens (a phone restarts the app right away; a TV waits until it is closed or switched off). If a stored version fails
      to start twice, VYRO goes back to the previous one by itself (boot.js). Nothing is checked or downloaded unless you ask.
-     Android: a new app (APK) is downloaded and checked the same way, then handed to Android's installer. */
+     Android: a new app (APK) is opened in the phone's browser to download and install the normal way (build 87.1). */
   var UPD_KEYS = {
     main: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE14wxLe6/2p7TV8ICQtAKsDEPAZA0jbgJqU8MFCrGcfrUTxYD9u0M8zKp3LgMbocopVNwEDzZdjcuZvK6zah3AA==',     // Google Cloud KMS mytv-home/global/vyro/update-main v1 (public half)
     backup: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhbCtqbpDRbYapg0B/ukaCMegLUPc6FuZ7RnJiArm8ISjqLg/xFhsyoW4og4aDqkWmn27i0Yns/Zmw4tC1as5hw=='    // …/vyro-backup/update-backup v1 (for emergencies; the GitHub job cannot use it)
@@ -8964,7 +8964,7 @@
             var cur = Math.max(Upd.seq(), +Store.get('updMax', 0) || 0, Upd.pend() ? Upd.pend().seq : 0);
             // Android: a newer app (native part)
             var A = window.AndroidBridge, vc = 0; try { vc = ANDROID && A.appVc ? +A.appVc() : 0; } catch (x) {}
-            if (ANDROID && m.apk && vc && +m.apk.vc > vc && A.apkUpdate) return Upd.apk(base, m, fin);
+            if (ANDROID && m.apk && vc && +m.apk.vc > vc && A.openUrl) return Upd.apk(base, m, fin);
             if (+m.seq <= cur) return fin(Upd.pend() ? Upd.readyTxt() : t('VYRO is up to date ({v}).', { v: VERSION }));
             if (+m.shell > (+window.VYRO_BUILTIN_SEQ || 0)) return fin(t('Version {v} needs a new install of the app (it changes the app itself). Ask for the new file.', { v: m.v }));
             Upd.pull(base, m, fin);
@@ -8997,18 +8997,12 @@
     },
     pend: function () { var p = Store.get('updPend', null); return p && +p.seq > Upd.seq() ? p : null; },
     readyTxt: function () { var p = Upd.pend(); return p ? t('Update {v} is ready. It starts the next time you open VYRO.', { v: p.v }) : ''; },
+    // build 87.1: a new app (APK) is downloaded by the phone's browser and installed the normal way (tap the download, then
+    // Install). Android itself refuses it unless it carries VYRO's own signature. (An in-app installer made Play Protect warn.)
     apk: function (base, m, fin) {
-      var A = window.AndroidBridge;
-      Upd.say(t('Downloading the app update {v}…', { v: m.v }));
-      try { A.apkUpdate(base + m.apk.file, String(m.apk.h).toLowerCase(), +m.apk.n || 0); } catch (e) { return fin(t('This phone could not start the app update.')); }
-      var T = setInterval(function () {
-        var s = ''; try { s = A.apkStatus(); } catch (e) {}
-        if (/^dl:/.test(s)) Upd.say(t('Downloading the app update {v}… {p}%', { v: m.v, p: s.slice(3) }));
-        else if (s === 'install') { clearInterval(T); fin(t('Android\'s installer is open: tap Update.') + (/samsung/i.test(Upd.maker()) ? ' ' + t('Samsung: Auto Blocker must be off for this (Settings → Security and privacy → Auto Blocker); switch it back on afterwards.') : '')); }
-        else if (s === 'bad') { clearInterval(T); fin(t('The update failed its security check and was not installed.')); }
-        else if (s === 'perm') { clearInterval(T); fin(t('Android opened a setting: allow VYRO to install apps, then press Check for updates again.')); }
-        else if (/^err/.test(s)) { clearInterval(T); fin(t('The app update did not download. Try again.')); }
-      }, 700);
+      var A = window.AndroidBridge, u = base + m.apk.file;
+      try { A.openUrl(u); } catch (e) { return fin(t('This phone could not start the app update.')); }
+      fin(t('Your browser is downloading the app update {v}. When it finishes, tap it and choose Install.', { v: m.v }) + (/samsung/i.test(Upd.maker()) ? ' ' + t('Samsung: Auto Blocker must be off for this (Settings → Security and privacy → Auto Blocker); switch it back on afterwards.') : ''));
     },
     maker: function () { try { return JSON.parse(window.AndroidBridge.battery() || '{}').maker || ''; } catch (e) { return ''; } },
     // a TV that only paused VYRO (switched off with Instant On) starts the waiting update when it wakes after a long while

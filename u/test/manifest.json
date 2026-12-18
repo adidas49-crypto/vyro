@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 8700,
- "v": "7.16.0",
+ "seq": 8701,
+ "v": "7.16.1",
  "shell": 8700,
- "at": "2026-12-18T16:45:43.318Z",
+ "at": "2026-12-18T16:55:14.753Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,20 +19,20 @@
    "n": 2644
   },
   "config.js": {
-   "h": "ee11ba8a61c762937d88f26e38239149aa1a7db9bb98dcd6882a89a2e1e4bd34",
-   "n": 1872
+   "h": "502e3aeb4eaf6399aa8fe0f7e01f3e159eb4f07d6ad5dffd0ace13b1380d9ed1",
+   "n": 1870
   },
   "i18n.js": {
-   "h": "1940f2e2b63dd4caf5a932a2e6fa08f1be4f70465aa9eca44ea05ec4be4096e3",
-   "n": 163626
+   "h": "e26efd31a941f22ee8f306bf1cdc6dab9e8b7baab457e38c6b7f7e999e30d71a",
+   "n": 164069
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "94acc9710261f6b5149b04cceaba523e1e7a2949b9d99d2b86f5680f17ad5e4e",
-   "n": 1391850
+   "h": "7b2c863b530cee244393c5cf5a5d3f405d9268556c20b5267f9fea60e1d1501c",
+   "n": 1391408
   },
   "style.css": {
    "h": "98a3c7efd73c59b956bfa6139d3098c8f91830f21fe553662135dc6d468a1329",
@@ -40,9 +40,9 @@
   }
  },
  "apk": {
-  "vc": 102,
-  "file": "VYRO-102.apk",
-  "h": "b992ecafb4470655492099e9ec508989db28132602e7b1a5836fd5007abcd1a6",
-  "n": 3341430
+  "vc": 103,
+  "file": "VYRO-103.apk",
+  "h": "082fbdaa29f8f3279e22adb044ea2aef44f7bf64cb63305a1fa0bf80a195c0b4",
+  "n": 3341431
  }
 }
