@@ -1,0 +1,48 @@
+{
+  "app": "vyro",
+  "ch": "stable",
+  "seq": 8800,
+  "v": "7.17.0",
+  "shell": 8700,
+  "at": "2026-12-18T19:20:25Z",
+  "files": {
+    "qrcode.js": {
+      "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+      "n": 56694
+    },
+    "avatars.js": {
+      "h": "6dd1e7496b30495c4ad1d7101b49a00bcff1970e2bf4e407976974d9494c072b",
+      "n": 42653
+    },
+    "prayer.js": {
+      "h": "f9c368603284a2d6c833cbf9abafd9f9a3680792d348caccdea3b05b101ca284",
+      "n": 2644
+    },
+    "config.js": {
+      "h": "b10916141f32a0f2c959fa4112cac8ead824fad68dfc609da5c61a3e5fb7f582",
+      "n": 1873
+    },
+    "i18n.js": {
+      "h": "e88a2b8933060f7b5bda4ae5207c1dccc14587b50604d6557e459d4911702e3c",
+      "n": 164661
+    },
+    "sources.js": {
+      "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
+      "n": 3219
+    },
+    "app.js": {
+      "h": "06e945ccabcf66cd48aa7785598f933c04d1705a14908ba4612b55cd60cec6d3",
+      "n": 1392394
+    },
+    "style.css": {
+      "h": "98a3c7efd73c59b956bfa6139d3098c8f91830f21fe553662135dc6d468a1329",
+      "n": 522052
+    }
+  },
+  "apk": {
+    "vc": 103,
+    "file": "VYRO-103.apk",
+    "h": "082fbdaa29f8f3279e22adb044ea2aef44f7bf64cb63305a1fa0bf80a195c0b4",
+    "n": 3341431
+  }
+}
