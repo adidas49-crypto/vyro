@@ -1,0 +1,68 @@
+# VYRO updates (build 87): signs the update list with the key kept in Google Cloud KMS.
+# - The key never leaves Google. This job gets permission through Google's keyless link to GitHub (Workload Identity
+#   Federation), only for this repository's main branch, and only to sign with the main key (not the backup key).
+# - Test channel: signed automatically when a new u/test/manifest.json is pushed.
+# - Stable channel (friends): copied from test and signed only when you run "Promote test to stable" and approve it
+#   (the "stable" environment asks for your approval).
+name: Sign VYRO updates
+on:
+  push:
+    branches: [main]
+    paths: ['u/test/manifest.json']
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: 'Promote the current test version to stable (friends)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  id-token: write
+concurrency: sign-updates
+env:
+  WIP: projects/962224630300/locations/global/workloadIdentityPools/github/providers/vyro-repo
+  SA: vyro-signer@mytv-home.iam.gserviceaccount.com
+jobs:
+  sign-test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with: { workload_identity_provider: '${{ env.WIP }}', service_account: '${{ env.SA }}' }
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Sign the test list
+        run: |
+          set -e
+          jq -e '.app == "vyro" and .ch == "test" and (.seq|type) == "number"' u/test/manifest.json
+          gcloud kms asymmetric-sign --location=global --keyring=vyro --key=update-main --version=1 \
+            --digest-algorithm=sha256 --input-file=u/test/manifest.json --signature-file=/tmp/sig.der
+          printf '{"kid":"main","sig":"%s"}\n' "$(base64 -w0 /tmp/sig.der)" > u/test/manifest.sig
+          git config user.name "vyro-signer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add u/test/manifest.sig
+          git commit -m "Sign test $(jq -r .v u/test/manifest.json) ($(jq -r .seq u/test/manifest.json))"
+          git push
+  promote:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote
+    runs-on: ubuntu-latest
+    environment: stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with: { workload_identity_provider: '${{ env.WIP }}', service_account: '${{ env.SA }}' }
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Copy test to stable and sign it
+        run: |
+          set -e
+          SEQ=$(jq -r .seq u/test/manifest.json)
+          mkdir -p u/stable
+          rm -rf "u/stable/b$SEQ" && cp -r "u/test/b$SEQ" "u/stable/b$SEQ"
+          APK=$(jq -r '.apk.file // empty' u/test/manifest.json); if [ -n "$APK" ]; then cp "u/test/$APK" "u/stable/$APK"; fi
+          jq '.ch = "stable" | .at = (now|todate)' u/test/manifest.json > u/stable/manifest.json
+          gcloud kms asymmetric-sign --location=global --keyring=vyro --key=update-main --version=1 \
+            --digest-algorithm=sha256 --input-file=u/stable/manifest.json --signature-file=/tmp/sig.der
+          printf '{"kid":"main","sig":"%s"}\n' "$(base64 -w0 /tmp/sig.der)" > u/stable/manifest.sig
+          git config user.name "vyro-signer"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add u/stable
+          git commit -m "Promote $(jq -r .v u/stable/manifest.json) ($SEQ) to stable"
+          git push
