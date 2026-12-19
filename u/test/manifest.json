@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 8903,
- "v": "7.18.3",
+ "seq": 8904,
+ "v": "7.18.4",
  "shell": 8700,
- "at": "2026-12-19T13:48:41.983Z",
+ "at": "2026-12-19T14:31:37.004Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,29 +19,28 @@
    "n": 2644
   },
   "config.js": {
-   "h": "a202e4afb11929fc5bfefee774f1020f2721e987a5455530a321861c5bdb6aef",
+   "h": "81466f64de972fb9d21efda4adc40febb3a553918838b693c20b14da420c75cc",
    "n": 1871
   },
   "i18n.js": {
-   "h": "db29239c1f9bb520166128a2a54f990452e842fc05fbdee7d6785f27bad55f28",
-   "n": 168311
+   "h": "5b13d035adac86476cc60140ca3e1ef21eefff45e0b1220d1e1658f44dc36d62",
+   "n": 168533
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "072624eb847fad7f568d8a5082771cca365ba15cce6b44e11547d9ffa73435f2",
-   "n": 1413660
+   "h": "20ebef29b2f14d8eb9cb99e4ad4e123165c3e81ca3848f3358aeb0074215eaaa",
+   "n": 1413833
   },
   "style.css": {
-   "h": "8a6b0b8e890c322fb39613e9e6ecf896e07f06e0d4324d4b47093bfc4c9b2b7b",
-   "n": 534692
+   "h": "12c69ec6cc6793fdac89e79e6d192cf04908f4ed45d87a5f18ed38b08478b92c",
+   "n": 534746
   }
  },
  "notify": [
-  "tv",
-  "phone"
+  "tv"
  ],
- "note": "Cleaner title pages and player"
+ "note": "Player fixes"
 }
