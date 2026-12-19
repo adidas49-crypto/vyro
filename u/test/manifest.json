@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 8901,
- "v": "7.18.1",
+ "seq": 8902,
+ "v": "7.18.2",
  "shell": 8700,
- "at": "2026-12-19T11:24:42.344Z",
+ "at": "2026-12-19T11:37:57.081Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,24 +19,29 @@
    "n": 2644
   },
   "config.js": {
-   "h": "f17e8d17ced78e51743f199409a78b0b11f643d01f872ac7416abf161c568396",
-   "n": 1869
+   "h": "bccac3452e11cf3620e279fc536f2f556cf5371fa5b693b947d69b659d8853f9",
+   "n": 1874
   },
   "i18n.js": {
-   "h": "29ffb3be79ba3e4566491643cd1de728d8bcc0b2dddd865f72a65261e52f2da8",
-   "n": 167164
+   "h": "dd7c21c1ad5f4b4bc8a71014cd66d70b154f7235580fc92cf6f1434b8fb57118",
+   "n": 168043
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "e24ed46ae46f6448aad37d223640ae7b6ae47299357dbe7d13ee6884b21b0bf1",
-   "n": 1408896
+   "h": "622f8efe450d6214ca49e2437cd0ac4dba31a7af8316f9aef7945b1171c5ba06",
+   "n": 1411888
   },
   "style.css": {
    "h": "9def60fb0c63a9e158c7297eff09a07f7bd7adc0e6e6bddce6b25fb49df0b63c",
    "n": 530987
   }
- }
+ },
+ "notify": [
+  "tv",
+  "phone"
+ ],
+ "note": "New Netflix-style look; VYRO now updates itself"
 }
