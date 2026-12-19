@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 8900,
- "v": "7.18.0",
+ "seq": 8901,
+ "v": "7.18.1",
  "shell": 8700,
- "at": "2026-12-19T08:27:02.944Z",
+ "at": "2026-12-19T11:24:42.344Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,24 +19,24 @@
    "n": 2644
   },
   "config.js": {
-   "h": "d199deed4a7a7401c9c1010896ea296a895f0f6a336ed331e0b860ec0eee7901",
-   "n": 1872
+   "h": "f17e8d17ced78e51743f199409a78b0b11f643d01f872ac7416abf161c568396",
+   "n": 1869
   },
   "i18n.js": {
-   "h": "e324cea0a7328db9f7022a533fefbeb01ddc61ecfe51b9b90f4a9d8dd781143b",
-   "n": 166942
+   "h": "29ffb3be79ba3e4566491643cd1de728d8bcc0b2dddd865f72a65261e52f2da8",
+   "n": 167164
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "ddd4668291932783227dbee8e657814b6a87e1353874fc0c64252e2d0630c9de",
-   "n": 1408894
+   "h": "e24ed46ae46f6448aad37d223640ae7b6ae47299357dbe7d13ee6884b21b0bf1",
+   "n": 1408896
   },
   "style.css": {
-   "h": "3777035dd0beb9a9ee208e9dd484ffffe908839da590ccf7340ffe8d73f96f54",
-   "n": 530522
+   "h": "9def60fb0c63a9e158c7297eff09a07f7bd7adc0e6e6bddce6b25fb49df0b63c",
+   "n": 530987
   }
  }
 }
