@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9000,
- "v": "7.19.0",
+ "seq": 9001,
+ "v": "7.19.1",
  "shell": 8700,
- "at": "2026-12-19T17:02:46.411Z",
+ "at": "2026-12-19T17:27:49.053Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,20 +19,20 @@
    "n": 2644
   },
   "config.js": {
-   "h": "c5dc4978288e3e2153ea5dfbbd1e4f9c6549ada59e4492f3b7aaa5aaaf334ae0",
+   "h": "d9d87337e6ecf214303d29faa88b1d605dac24a4aaca448ccfcd809560033802",
    "n": 1876
   },
   "i18n.js": {
-   "h": "0a7db1137730b8f78a1317933e42041f9278530b8ea0ca7d5aaece9e7fe3040b",
-   "n": 171303
+   "h": "d408bb4917d6c197b4297f6220a63877e6239efdfd4889169d5b18c249863469",
+   "n": 171976
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "85d0392e374f938596ed8b3fbeb7c2329fa090646b6f5755221b869bcd4cb512",
-   "n": 1422112
+   "h": "6705141c19c77a4f7a56820936935aa7737a3435e8f4f425682f92bde015e8df",
+   "n": 1422171
   },
   "style.css": {
    "h": "12c69ec6cc6793fdac89e79e6d192cf04908f4ed45d87a5f18ed38b08478b92c",
@@ -43,7 +43,7 @@
   "tv",
   "phone"
  ],
- "note": "Smoother playback on slow internet; connection test; clear alerts",
+ "note": "One connection test: sign-in and speed",
  "apk": {
   "vc": 106,
   "file": "VYRO-106.apk",

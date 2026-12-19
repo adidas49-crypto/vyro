@@ -1,1 +1,0 @@
-{"kid":"main","sig":"MEQCIBBEiosMcfvc6t8+zwBDNZUvQ2OOAleSvVy1AziIXEONAiB8KYda6X3lKLjEu+SNQFRWZGYUr5X7o5O0VkZ7rGpS8A=="}
