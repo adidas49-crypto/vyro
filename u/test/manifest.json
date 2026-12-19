@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 8905,
- "v": "7.18.5",
+ "seq": 9000,
+ "v": "7.19.0",
  "shell": 8700,
- "at": "2026-12-19T14:56:18.488Z",
+ "at": "2026-12-19T17:02:46.411Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,20 +19,20 @@
    "n": 2644
   },
   "config.js": {
-   "h": "97ffb46a14568958cc664f84e62c0c733fb53623a173eec3f6619ba76f8d85eb",
+   "h": "c5dc4978288e3e2153ea5dfbbd1e4f9c6549ada59e4492f3b7aaa5aaaf334ae0",
    "n": 1876
   },
   "i18n.js": {
-   "h": "b0895b61c3a60641b8ab5b35c6192bfca125e378f7df7cfc6598aeeb3226a405",
-   "n": 168755
+   "h": "0a7db1137730b8f78a1317933e42041f9278530b8ea0ca7d5aaece9e7fe3040b",
+   "n": 171303
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "a794ae54c1eafe74eabc4a7c10806f45c8c6bfc7e718ab80e863b81a067a2ac8",
-   "n": 1414033
+   "h": "85d0392e374f938596ed8b3fbeb7c2329fa090646b6f5755221b869bcd4cb512",
+   "n": 1422112
   },
   "style.css": {
    "h": "12c69ec6cc6793fdac89e79e6d192cf04908f4ed45d87a5f18ed38b08478b92c",
@@ -40,7 +40,14 @@
   }
  },
  "notify": [
-  "tv"
+  "tv",
+  "phone"
  ],
- "note": "Player shows the same year as the title page"
+ "note": "Smoother playback on slow internet; connection test; clear alerts",
+ "apk": {
+  "vc": 106,
+  "file": "VYRO-106.apk",
+  "h": "2897ebd7a6bb7e6eadbc114e84591130bbb3a3c4536b7a2716887948364f19a8",
+  "n": 5577848
+ }
 }
