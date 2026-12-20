@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9201,
- "v": "7.21.1",
+ "seq": 9202,
+ "v": "7.21.2",
  "shell": 8700,
- "at": "2026-12-20T18:19:17.477Z",
+ "at": "2026-12-20T19:19:38.392Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,7 +19,7 @@
    "n": 2644
   },
   "config.js": {
-   "h": "c4171e440071c41a8fa3d9b62d06ef0897df0f017d1b93c5bc69ecc9c40ca687",
+   "h": "0b518ea37f0135d17ece1f313b8dd0c08510294790afc8d9051db2871ada77f3",
    "n": 1873
   },
   "i18n.js": {
@@ -31,8 +31,8 @@
    "n": 3219
   },
   "app.js": {
-   "h": "69a4ade43679435b7f7a5d2c9a8e5b7b892bf4ee402f9c735d998ab8a595ece8",
-   "n": 1479879
+   "h": "af8e7f1e4b6f48215ac16fb110b46f4ee4d701e98da19bf967a4070d7c0ab55a",
+   "n": 1481119
   },
   "style.css": {
    "h": "74783f403c429fd9c5183b0c58f8a927db716aeb310e38a67faa5be9678e8880",
@@ -74,14 +74,13 @@
   }
  },
  "notify": [
-  "tv",
-  "phone"
+  "tv"
  ],
- "note": "Fixes updates stopping at 94% on some TVs",
+ "note": "Santa hat no longer floats when the top bar hides",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
-  "h": "079f92de683442636504872400a0ffbef7402745bf2b521de72bb3555b4808b4",
-  "n": 5934740
+  "h": "edcb00d0b263583fe3b48b2d4ebe1eb6d126cca0f6a157559a3c27369a06d604",
+  "n": 5934743
  }
 }
