@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9203,
- "v": "7.21.3",
+ "seq": 9300,
+ "v": "7.22.0",
  "shell": 8700,
- "at": "2026-12-20T19:36:16.203Z",
+ "at": "2026-12-20T20:23:28.791Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,69 +19,89 @@
    "n": 2644
   },
   "config.js": {
-   "h": "aaeb0130a5be05e39df2b765ae566cd6af3cff63e8ad552d2c0cdfa29c591408",
-   "n": 1874
+   "h": "60a29566cd051bdb5f374d2f2afac4072d349ce5ac3d629de9546b1007fd3af2",
+   "n": 1875
   },
   "i18n.js": {
-   "h": "b913d2a7b45b9513723648575b48a3bbf80ad074d16f3bf69ace34368fdbd1f4",
-   "n": 177394
+   "h": "71f10bb56f0807a4544b85b19f2829f2fe34d3fb26019bff7073968e8b4781fd",
+   "n": 179487
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "65c6f9b399dad3afe5c1e04cf3963d17d797b2a08b100f322dd80e67db73db80",
-   "n": 1486257
+   "h": "2e9a85993d773ec7e793dedfd18120fe4c1ff65e92bba4a65b1d988d08ac1c1a",
+   "n": 1501310
   },
   "style.css": {
-   "h": "51df36952cbbc8642e1084630c46ef77b6cf19abe938350ec837001e149434e1",
-   "n": 549213
+   "h": "5b1e5123f3ac56ed6df614877d372e473d5545e49f19c92e3b700f7b5c32f5fb",
+   "n": 552920
   }
  },
  "art": {
   "fz-xmas.js": {
-   "h": "f8ab60c2d507429afbf577456309d2588cf8a671e31c5091e653e72b233c3f5c",
-   "n": 108810
+   "h": "d2cc6bab52861d77b93c583a360fafa66e921e0de0830021a5c8b507e5d24dad",
+   "n": 108816
   },
   "fz-nye.js": {
-   "h": "b588b7ef40e2cbe5bd7c49dfaf6a5d7c45cac972de42d0a6171e76d100697cf3",
-   "n": 62152
+   "h": "cf24270ac170efb805e73f75905ca27a4965de0e93b8e543a8fc5a5e2e9a2faf",
+   "n": 79480
   },
   "fz-ramadan.js": {
-   "h": "58fe5c109558becee6f92791cb0e56551af0cd7243f0a73141d3307cdadc8c85",
-   "n": 73223
+   "h": "90869cea0b6901fcc2e191af7470fee2ffed6ac560a233039dfd2280c3b77de3",
+   "n": 114698
   },
   "fz-fitr.js": {
-   "h": "4e937dafbaf12f36bcea9e08b828f66eba3b4e60192a964b5f6d6b470e744b59",
-   "n": 65083
+   "h": "67d8c685d264bb55efc67a049fe0dda6b61d1d3cfa87aa9cbb29398fd49f2c1d",
+   "n": 84419
   },
   "fz-adha.js": {
-   "h": "cb63f94ae099ba9e9b67318fe1e0847eddb6f0313edd6ed7d71aa38a1f9ab49b",
-   "n": 63121
+   "h": "c473860484186a6719b9b0aab2df887fa6616ba2bfc8fedc72599ef6cad3a058",
+   "n": 80307
   },
   "fz-sham.js": {
-   "h": "6456cccf96d4187dc09a3660a442ec15b57463c42aa1bbfd27e65624d4c04e19",
-   "n": 27291
+   "h": "60584f5f2b621263e689c83ad9bc3abf0be8d361c9f9e57bda321eafbcceacc1",
+   "n": 41511
   },
   "fz-halloween.js": {
-   "h": "3f3a63db23537b00eb36f0a10fd1dfcc326b171df42a11bd00d4270dd56d8fa7",
-   "n": 62986
+   "h": "63773bf1aeacaaff48465256d855267150177e431539e9324e3c9d38eff2585d",
+   "n": 96808
   },
   "fz-love.js": {
-   "h": "9a6f9b81f83f82b2761a4a7689c5809c7d8ad89a2642ea26de73a39098f2c944",
-   "n": 43821
+   "h": "644c74c76ad320cbb10248a52115cb37fdff865c0676b8d5bdab5c63e70367e9",
+   "n": 61490
+  },
+  "fz-mothers.js": {
+   "h": "3734c837cb5787b8d155bc0e0a54939dfc2082a61e0c9b3109b773fd96c2979d",
+   "n": 27029
+  },
+  "fz-mawlid.js": {
+   "h": "c1085dffb0e779deb95f3564d38e457b14a21076cec1b86a417a26f5fde6c0af",
+   "n": 39283
+  },
+  "fz-hijri.js": {
+   "h": "6853925364143df83ec44f607901cbe55b929ddd65c8bdf9614ac8123ec5b64d",
+   "n": 26594
+  },
+  "fz-bday.js": {
+   "h": "1b92655a404fb1233c24730b4327dea73576216a9349d0ee77e584b566c75014",
+   "n": 24419
+  },
+  "fz-cup.js": {
+   "h": "dff4f84fb49c87d15c9edb383652844d748ebbb99a817a43bba0ab9493f9ea4f",
+   "n": 24185
   }
  },
  "notify": [
   "tv",
   "phone"
  ],
- "note": "More Christmas: ornaments, frost, a tree, festive colours and a Christmas screensaver",
+ "note": "Occasions for the whole year: Eid kahk and sheep, Ramadan skyline and iftar countdown, New Year countdown and your year on VYRO, birthdays, Mother's Day, Mawlid",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
-  "h": "edcb00d0b263583fe3b48b2d4ebe1eb6d126cca0f6a157559a3c27369a06d604",
-  "n": 5934743
+  "h": "3a520a377449fdc386d209e424e0e8af3635a5ef38264d2d2d40304743789895",
+  "n": 6213608
  }
 }
