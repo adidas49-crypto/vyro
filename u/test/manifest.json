@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9300,
- "v": "7.22.0",
+ "seq": 9301,
+ "v": "7.22.1",
  "shell": 8700,
- "at": "2026-12-20T20:23:28.791Z",
+ "at": "2026-12-20T21:08:43.287Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,8 +19,8 @@
    "n": 2644
   },
   "config.js": {
-   "h": "60a29566cd051bdb5f374d2f2afac4072d349ce5ac3d629de9546b1007fd3af2",
-   "n": 1875
+   "h": "7f1bfea91b76a9d2681a3d992feae588332e6ccd72e68592fc37396b3bd27005",
+   "n": 1871
   },
   "i18n.js": {
    "h": "71f10bb56f0807a4544b85b19f2829f2fe34d3fb26019bff7073968e8b4781fd",
@@ -31,8 +31,8 @@
    "n": 3219
   },
   "app.js": {
-   "h": "2e9a85993d773ec7e793dedfd18120fe4c1ff65e92bba4a65b1d988d08ac1c1a",
-   "n": 1501310
+   "h": "7802c72a73a044f37fb9003b4dee08a522025d0643db039dd1e9cf4d2045c97f",
+   "n": 1501537
   },
   "style.css": {
    "h": "5b1e5123f3ac56ed6df614877d372e473d5545e49f19c92e3b700f7b5c32f5fb",
@@ -97,11 +97,11 @@
   "tv",
   "phone"
  ],
- "note": "Occasions for the whole year: Eid kahk and sheep, Ramadan skyline and iftar countdown, New Year countdown and your year on VYRO, birthdays, Mother's Day, Mawlid",
+ "note": "The occasion now also shows on the screensaver when it starts over a paused film or a trailer.",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
-  "h": "3a520a377449fdc386d209e424e0e8af3635a5ef38264d2d2d40304743789895",
-  "n": 6213608
+  "h": "726d6cf736972faad2ae08e863116a4c11e120670bf92df10a8c239637c59d36",
+  "n": 6213609
  }
 }
