@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9100,
- "v": "7.20.0",
+ "seq": 9101,
+ "v": "7.20.1",
  "shell": 8700,
- "at": "2026-12-20T14:04:34.999Z",
+ "at": "2026-12-20T14:51:25.092Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,35 +19,35 @@
    "n": 2644
   },
   "config.js": {
-   "h": "ba77d259298dc926e8f2d188fd2cbc86dc0b69eafd10993d49d1e4797ea2b2fc",
-   "n": 1875
+   "h": "2757a41d77a3be0b920c4655e85fac37321f6aa8df0285662eeb109b7fe77e60",
+   "n": 1871
   },
   "i18n.js": {
-   "h": "954c5ddb4e440553f013fd7d5884fc9b935554512a440a120875093bfe2b7013",
-   "n": 173087
+   "h": "15ef49862c69579ed8ad4650eb11e19e8a0660010bfa8a7c9529a04a531c879c",
+   "n": 174819
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "4e2fa8afa66716d62d1b625420ffc3e7cba33bac47df747bfb61cbb923bb2983",
-   "n": 1444081
+   "h": "ad230e07378f44651c5bc5485b043a25390fd66a02a3039bc648ff2ec8c37bac",
+   "n": 1465328
   },
   "style.css": {
-   "h": "15e73be03b835555342d9237ceecdba4bc15b03518ececcfb290cbc614e228d1",
-   "n": 543235
+   "h": "c22fb84b274684951eed8326a58ecd8d01b779b04b479eb50ec93d7c2e36c234",
+   "n": 548731
   }
  },
  "notify": [
   "tv",
   "phone"
  ],
- "note": "Highlights fixed, casting remote, Arabic layout fixes",
+ "note": "Christmas decorations; occasions switch on by date",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
-  "h": "73488e78d3dac33c000931871672a4a96437758bcb415d2a9f8906b76b074b74",
-  "n": 5590134
+  "h": "0fe10c2d48984318f5c94c86a5601ce558530e8672fa0d3b0007bc7bf47dbfd3",
+  "n": 5602424
  }
 }
