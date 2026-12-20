@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9001,
- "v": "7.19.1",
+ "seq": 9100,
+ "v": "7.20.0",
  "shell": 8700,
- "at": "2026-12-19T17:27:49.053Z",
+ "at": "2026-12-20T14:04:34.999Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,35 +19,35 @@
    "n": 2644
   },
   "config.js": {
-   "h": "d9d87337e6ecf214303d29faa88b1d605dac24a4aaca448ccfcd809560033802",
-   "n": 1876
+   "h": "ba77d259298dc926e8f2d188fd2cbc86dc0b69eafd10993d49d1e4797ea2b2fc",
+   "n": 1875
   },
   "i18n.js": {
-   "h": "d408bb4917d6c197b4297f6220a63877e6239efdfd4889169d5b18c249863469",
-   "n": 171976
+   "h": "954c5ddb4e440553f013fd7d5884fc9b935554512a440a120875093bfe2b7013",
+   "n": 173087
   },
   "sources.js": {
    "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
    "n": 3219
   },
   "app.js": {
-   "h": "6705141c19c77a4f7a56820936935aa7737a3435e8f4f425682f92bde015e8df",
-   "n": 1422171
+   "h": "4e2fa8afa66716d62d1b625420ffc3e7cba33bac47df747bfb61cbb923bb2983",
+   "n": 1444081
   },
   "style.css": {
-   "h": "12c69ec6cc6793fdac89e79e6d192cf04908f4ed45d87a5f18ed38b08478b92c",
-   "n": 534746
+   "h": "15e73be03b835555342d9237ceecdba4bc15b03518ececcfb290cbc614e228d1",
+   "n": 543235
   }
  },
  "notify": [
   "tv",
   "phone"
  ],
- "note": "One connection test: sign-in and speed",
+ "note": "Highlights fixed, casting remote, Arabic layout fixes",
  "apk": {
-  "vc": 106,
-  "file": "VYRO-106.apk",
-  "h": "2897ebd7a6bb7e6eadbc114e84591130bbb3a3c4536b7a2716887948364f19a8",
-  "n": 5577848
+  "vc": 107,
+  "file": "VYRO-107.apk",
+  "h": "73488e78d3dac33c000931871672a4a96437758bcb415d2a9f8906b76b074b74",
+  "n": 5590134
  }
 }
