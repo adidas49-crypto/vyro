@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9200,
- "v": "7.21.0",
+ "seq": 9201,
+ "v": "7.21.1",
  "shell": 8700,
- "at": "2026-12-20T17:18:37.772Z",
+ "at": "2026-12-20T18:19:17.477Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,8 +19,8 @@
    "n": 2644
   },
   "config.js": {
-   "h": "f7999d804e0d6f124669c76ce5ae1ce5f6ab7c9b01198e3b682a86bbc3f7ef2e",
-   "n": 1868
+   "h": "c4171e440071c41a8fa3d9b62d06ef0897df0f017d1b93c5bc69ecc9c40ca687",
+   "n": 1873
   },
   "i18n.js": {
    "h": "b913d2a7b45b9513723648575b48a3bbf80ad074d16f3bf69ace34368fdbd1f4",
@@ -31,13 +31,15 @@
    "n": 3219
   },
   "app.js": {
-   "h": "19711805552cc88bf7e19fa8bfd887307db6a7c43a870d0c45d3b2e1be8b7858",
-   "n": 1477390
+   "h": "69a4ade43679435b7f7a5d2c9a8e5b7b892bf4ee402f9c735d998ab8a595ece8",
+   "n": 1479879
   },
   "style.css": {
    "h": "74783f403c429fd9c5183b0c58f8a927db716aeb310e38a67faa5be9678e8880",
    "n": 548028
-  },
+  }
+ },
+ "art": {
   "fz-xmas.js": {
    "h": "190a6f674a6e57421c7a0badec4a1de29f17b3ee39f3a44ce0b1bd13f763f801",
    "n": 48654
@@ -75,11 +77,11 @@
   "tv",
   "phone"
  ],
- "note": "Seasonal decorations redesigned: realistic art, lighter on weak TVs",
+ "note": "Fixes updates stopping at 94% on some TVs",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
-  "h": "4007724a8681fae468d1f68b1bc0ba8e9dba43d9c6832979f0fafa46a96625a1",
-  "n": 5934745
+  "h": "079f92de683442636504872400a0ffbef7402745bf2b521de72bb3555b4808b4",
+  "n": 5934740
  }
 }
