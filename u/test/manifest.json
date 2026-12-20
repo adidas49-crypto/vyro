@@ -1,10 +1,10 @@
 {
  "app": "vyro",
  "ch": "test",
- "seq": 9202,
- "v": "7.21.2",
+ "seq": 9203,
+ "v": "7.21.3",
  "shell": 8700,
- "at": "2026-12-20T19:19:38.392Z",
+ "at": "2026-12-20T19:36:16.203Z",
  "files": {
   "qrcode.js": {
    "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -19,8 +19,8 @@
    "n": 2644
   },
   "config.js": {
-   "h": "0b518ea37f0135d17ece1f313b8dd0c08510294790afc8d9051db2871ada77f3",
-   "n": 1873
+   "h": "aaeb0130a5be05e39df2b765ae566cd6af3cff63e8ad552d2c0cdfa29c591408",
+   "n": 1874
   },
   "i18n.js": {
    "h": "b913d2a7b45b9513723648575b48a3bbf80ad074d16f3bf69ace34368fdbd1f4",
@@ -31,18 +31,18 @@
    "n": 3219
   },
   "app.js": {
-   "h": "af8e7f1e4b6f48215ac16fb110b46f4ee4d701e98da19bf967a4070d7c0ab55a",
-   "n": 1481119
+   "h": "65c6f9b399dad3afe5c1e04cf3963d17d797b2a08b100f322dd80e67db73db80",
+   "n": 1486257
   },
   "style.css": {
-   "h": "74783f403c429fd9c5183b0c58f8a927db716aeb310e38a67faa5be9678e8880",
-   "n": 548028
+   "h": "51df36952cbbc8642e1084630c46ef77b6cf19abe938350ec837001e149434e1",
+   "n": 549213
   }
  },
  "art": {
   "fz-xmas.js": {
-   "h": "190a6f674a6e57421c7a0badec4a1de29f17b3ee39f3a44ce0b1bd13f763f801",
-   "n": 48654
+   "h": "f8ab60c2d507429afbf577456309d2588cf8a671e31c5091e653e72b233c3f5c",
+   "n": 108810
   },
   "fz-nye.js": {
    "h": "b588b7ef40e2cbe5bd7c49dfaf6a5d7c45cac972de42d0a6171e76d100697cf3",
@@ -74,9 +74,10 @@
   }
  },
  "notify": [
-  "tv"
+  "tv",
+  "phone"
  ],
- "note": "Santa hat no longer floats when the top bar hides",
+ "note": "More Christmas: ornaments, frost, a tree, festive colours and a Christmas screensaver",
  "apk": {
   "vc": 107,
   "file": "VYRO-107.apk",
