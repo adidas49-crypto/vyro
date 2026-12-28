@@ -36,6 +36,28 @@
       return F.apply(this, arguments);
     };
   }
+  // VYRO's phone and tablet design (the same sizing the Android build uses: 900 wide upright, wider sideways).
+  // Done here, not in app.js, so it keeps working after VYRO updates itself.
+  var orient = function () {
+    var vp = document.querySelector('meta[name=viewport]'); if (!vp) return false;
+    var land = window.matchMedia('(orientation: landscape)').matches;
+    var sw = Math.max(1, screen.width || innerWidth), sh = Math.max(1, screen.height || innerHeight);
+    var ratio = land ? Math.max(sw, sh) / Math.min(sw, sh) : 1;
+    var C = R.classList; C.add('portrait'); C.remove('nvx'); C.remove('tvui'); C.toggle('land', land);
+    var base = Math.round(900 * Math.sqrt(Math.max(1, Math.min(sw, sh) / 412)));
+    var w = land ? Math.round(base * Math.min(ratio, 2.4)) : base;
+    var c = 'width=' + w + ', user-scalable=no, viewport-fit=cover';
+    if (vp.getAttribute('content') !== c) vp.setAttribute('content', c);
+    try { if (window.__heroBg) window.__heroBg(); } catch (e) {}
+    return true;
+  };
+  if (!orient()) {
+    var mo = new MutationObserver(function () { if (orient()) mo.disconnect(); });
+    mo.observe(R, { childList: true, subtree: true });
+  }
+  document.addEventListener('DOMContentLoaded', orient);
+  window.addEventListener('orientationchange', function () { setTimeout(orient, 50); });
+  try { window.matchMedia('(orientation: portrait)').addListener(function () { setTimeout(orient, 50); }); } catch (e) {}
   var css = function () {
     var s = document.createElement('style');
     s.textContent = 'html.npon, html.npon body, html.npon body.playing { background: transparent !important; }';

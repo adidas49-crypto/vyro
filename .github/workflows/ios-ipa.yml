@@ -50,7 +50,9 @@ jobs:
           xcrun simctl launch "$DEV" com.mhs.vyro
           mkdir -p shots
           sleep 25; xcrun simctl io "$DEV" screenshot shots/sim-1.png
-          sleep 20; xcrun simctl io "$DEV" screenshot shots/sim-2.png
+          xcrun simctl terminate "$DEV" com.mhs.vyro
+          xcrun simctl launch "$DEV" com.mhs.vyro -vyroTestPlay "https://test-videos.co.uk/vids/bigbuckbunny/mkv/720/Big_Buck_Bunny_720_10s_1MB.mkv"
+          sleep 24; xcrun simctl io "$DEV" screenshot shots/sim-2-mkv.png
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "VYRO"' --style compact > shots/log.txt 2>&1 || true
       - name: Keep the screenshots in the repo (branch ios-shots)
         if: always()

@@ -56,6 +56,14 @@ final class WebVC: UIViewController, WKNavigationDelegate, WKUIDelegate {
             web.trailingAnchor.constraint(equalTo: g.trailingAnchor)
         ])
         web.load(URLRequest(url: URL(string: "vyro://app/index.html")!))
+        // build check only (simulator, started with -vyroTestPlay <url>): plays a file through the player under the page
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-vyroTestPlay"), i + 1 < args.count {
+            let u = args[i + 1].replacingOccurrences(of: "'", with: "")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+                self?.web.evaluateJavaScript("document.body.classList.add('playing');window.__np=window.__np||{onPrepared:function(){document.title='prepared'},onError:function(e){document.title='error '+e},onBuffering:function(){},onEnd:function(){},onSub:function(){}};NativePlayer.open('\(u)',0)", completionHandler: nil)
+            }
+        }
     }
 
     override func viewDidLayoutSubviews() {
