@@ -1,0 +1,58 @@
+# VYRO for iPhone/iPad, built on Codemagic's free Macs (same steps as .github/workflows/ios-ipa.yml)
+workflows:
+  vyro-ios:
+    name: VYRO iPhone app
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    when:
+      changeset:
+        includes:
+          - 'ios/'
+          - 'codemagic.yaml'
+    scripts:
+      - name: Project
+        script: |
+          cd ios
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          pod install --repo-update
+      - name: Build for iPhone (unsigned)
+        script: |
+          cd ios
+          set -o pipefail
+          xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/VYRO.app Payload/
+          zip -qry VYRO.ipa Payload
+          ls -la VYRO.ipa
+          unzip -l VYRO.ipa | grep -iE "Frameworks/|ios-shim|www/index.html" | head -20
+      - name: Simulator screenshots
+        ignore_failure: true
+        script: |
+          cd ios
+          xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild CODE_SIGNING_ALLOWED=NO build | tail -20
+          DEV=$(xcrun simctl list devices available | grep -E "^ +iPhone [0-9]+ \(" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/' || true)
+          echo "device $DEV"
+          xcrun simctl boot "$DEV"; sleep 20
+          xcrun simctl install "$DEV" simbuild/Build/Products/Debug-iphonesimulator/VYRO.app
+          mkdir -p shots
+          xcrun simctl launch "$DEV" com.mhs.vyro
+          sleep 25; xcrun simctl io "$DEV" screenshot shots/sim-1.png
+          xcrun simctl terminate "$DEV" com.mhs.vyro
+          xcrun simctl launch "$DEV" com.mhs.vyro -vyroTestPlay "https://test-videos.co.uk/vids/bigbuckbunny/mkv/720/Big_Buck_Bunny_720_10s_1MB.mkv"
+          sleep 24; xcrun simctl io "$DEV" screenshot shots/sim-2-mkv.png
+    artifacts:
+      - ios/VYRO.ipa
+      - ios/shots/*.png
