@@ -28,7 +28,7 @@ workflows:
       - name: Build for iPhone (unsigned)
         script: |
           cd ios
-          set -o pipefail
+          set -eo pipefail
           xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40

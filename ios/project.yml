@@ -2,7 +2,7 @@ name: VYRO
 options:
   bundleIdPrefix: com.mhs
   deploymentTarget:
-    iOS: "14.0"
+    iOS: "15.0"
 targets:
   VYRO:
     type: application
