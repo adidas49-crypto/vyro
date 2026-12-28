@@ -20,6 +20,8 @@
     setMode: function (m) { post('mode', String(m)); }, setSpeed: function (r) { post('speed', +r || 1); },
     full: function () {}, mini: function () {}
   };
+  // copying text and opening links in Safari (used by Google sign-in)
+  window.IOSBridge = { copy: function (s) { post('copy', String(s)); }, openUrl: function (u) { post('openUrl', String(u)); } };
   // requests to other sites: through the app
   var P = 'vyro://app/__p?u=';
   var px = function (u) {

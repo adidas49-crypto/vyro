@@ -3,7 +3,7 @@
    for updates); this file only chooses between them. A stored version that fails to start twice is dropped, and the previous
    one (or the built-in one) runs instead. Plain ES5. */
 (function () {
-  var SEQ = 9301;   // the built-in version's number (set by the build)
+  var SEQ = 9302;   // the built-in version's number (set by the build)
   var JS = ['qrcode.js', 'avatars.js', 'prayer.js', 'config.js', 'i18n.js', 'sources.js', 'app.js'], CSS = 'style.css';
   var done = false, ls = window.localStorage;
   window.VYRO_BUILTIN_SEQ = SEQ;

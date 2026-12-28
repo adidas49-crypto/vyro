@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '7.22.1';
-  var BUILD = 'Integrated test build 93.1 · 20 Dec 2026';   // shown in About and Diagnostics; not a release
+  var VERSION = '7.22.2';
+  var BUILD = 'Integrated test build 93.2 · 28 Dec 2026';   // shown in About and Diagnostics; not a release
   var IS_TV = typeof tizen !== 'undefined';
   var AV = (typeof webapis !== 'undefined' && webapis.avplay) ? webapis.avplay : null;
   var DEMO = /demo/.test(location.hash);
@@ -19,6 +19,7 @@
   DEXBIG = dexBig();
   var TOUCH = !IS_TV && !ATV && !WEBOS && !DEXBIG;
   var PHONE = ANDROID && !ATV;   // Android phone (not a Google TV / Chromecast)
+  var IOS = !!window.__vyroIOS;   // build 93.2: the iPhone/iPad app (signs in with Google like Android phones)
   // build 67: two personas. TVs (Samsung, LG, Android TV / Google TV) get the TV design (1920-wide, remote control);
   // phones and tablets get the mobile design in every orientation: upright it is 900 wide, sideways it keeps the same size
   // of everything and simply gets wider (class "land"), so nothing turns into the TV layout any more.
@@ -9520,7 +9521,7 @@
         if (Sync.user) {
           Set.action(g, { icon: 'refresh', title: t('Sync now'), desc: Sync.last ? t('Last synced {t}', { t: hhmm(new Date(Sync.last)) }) : '', fn: function () { Sync.pull(function (ok) { toast(ok ? t('Synced') : t('Sync failed')); go('settings'); }); } });
         } else if (Sync.configured()) {
-          Set.action(g, { icon: 'profile', title: PHONE ? t('Continue with Google') : t('Sign in with your phone (QR code)'), desc: t('Keep profiles, favorites and where you stopped watching on every screen.'), fn: function () { Sync.cancel = null; Sync.login(function () { renderNav(); go('settings'); }); } });
+          Set.action(g, { icon: 'profile', title: PHONE || IOS ? t('Continue with Google') : t('Sign in with your phone (QR code)'), desc: t('Keep profiles, favorites and where you stopped watching on every screen.'), fn: function () { Sync.cancel = null; Sync.login(function () { renderNav(); go('settings'); }); } });
           Set.action(g, { icon: 'info', title: t('Sign in with email'), fn: function () { Auth.next = function () { showLayer('app', true); renderNav(); go('settings'); }; showLayer('app', false); Auth.emailForm(); } });
         } else Set.info(g, t('Sync between TVs is not set up in this build yet.'));
         g = Set.grp(box, t('Profiles'));
@@ -15224,13 +15225,13 @@
         { 'Content-Type': 'application/x-www-form-urlencoded' }, function (e, r) {
           if (e || !r || !r.device_code) { G.innerHTML = '<h2>' + t('Sign in with Google') + '</h2><div class="wait">' + t('Could not start Google sign-in.') + '</div>'; Sync.cancelBtn(); return; }
           var link = r.verification_url + (r.verification_url.indexOf('?') < 0 ? '?' : '&') + 'user_code=' + enc(r.user_code);
-          if (PHONE) {
+          if (PHONE || IOS) {
             G.innerHTML = '<h2>' + t('Sign in with Google') + '</h2>' +
               '<div class="step">' + t('Your code') + '</div><div class="code">' + esc(r.user_code) + '</div>' +
               '<div class="step">' + t('Tap the button: the code is copied and Google opens. Paste it, choose your account, then come back here.') + '</div>' +
               '<div class="wait">' + t('Waiting for you to approve…') + '</div>';
             var go1 = el('div', 'btn f primary', 'G&nbsp; ' + t('Copy code & open Google'));
-            go1._ok = function () { try { window.AndroidBridge.copy(r.user_code); window.AndroidBridge.openUrl(link); } catch (x) {} };
+            go1._ok = function () { try { var B = window.AndroidBridge || window.IOSBridge; B.copy(r.user_code); B.openUrl(link); } catch (x) {} };
             G.appendChild(go1);
           } else {
             var qr = '';
@@ -15436,7 +15437,7 @@
       var box = el('div', 'abox');
       box.innerHTML = '<img class="logo-v" src="logo_v.png" alt="VYRO IPTV">' +
         '<h1>' + t('Welcome to VYRO') + '</h1><p class="lead">' + t('Sign in to keep your profiles, favorites and where you stopped watching on every screen.') + '</p>';
-      var g = el('div', 'btn f primary wide', PHONE ? 'G&nbsp; ' + t('Continue with Google') : '▣&nbsp; ' + t('Sign in with a QR code'));
+      var g = el('div', 'btn f primary wide', PHONE || IOS ? 'G&nbsp; ' + t('Continue with Google') : '▣&nbsp; ' + t('Sign in with a QR code'));
       g._ok = function () { Sync.cancel = function () { Auth.show(); }; Sync.login(Auth.finish); };
       var m = el('div', 'btn f wide', '✉&nbsp; ' + t('Sign in with email'));
       m._ok = function () { Auth.emailForm(); };
@@ -15801,8 +15802,8 @@
       setMode(Acc.type === 'm3u' ? 'm' : 'x');
       $('inServer').value = Acc.server || ''; $('inUser').value = Acc.user || ''; $('inPass').value = Acc.pass || ''; $('inM3u').value = Acc.url || '';
     }
-    else setMode(Sync.configured() && !PHONE ? 'p' : 'x');
-    $('tabP').style.display = Sync.configured() && !PHONE ? 'inline-block' : 'none';
+    else setMode(Sync.configured() && !PHONE && !IOS ? 'p' : 'x');
+    $('tabP').style.display = Sync.configured() && !PHONE && !IOS ? 'inline-block' : 'none';
     $('setupErr').innerHTML = err ? esc(err) : '';
     focusFirst($('setup'));
   }

@@ -273,6 +273,10 @@ final class NP: NSObject, WKScriptMessageHandler, VLCMediaPlayerDelegate {
             p.rate = (a as? NSNumber)?.floatValue ?? 1
         case "net":
             net = (a as? String) ?? ""
+        case "copy":
+            UIPasteboard.general.string = (a as? String) ?? ""
+        case "openUrl":
+            if let s = a as? String, let u = URL(string: s) { UIApplication.shared.open(u) }
         default: break
         }
     }

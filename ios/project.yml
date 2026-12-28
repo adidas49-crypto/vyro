@@ -16,8 +16,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: VYRO
-        CFBundleShortVersionString: "7.22.1"
-        CFBundleVersion: "9301"
+        CFBundleShortVersionString: "7.22.2"
+        CFBundleVersion: "9302"
         LSRequiresIPhoneOS: true
         UILaunchScreen:
           UIColorName: ""
