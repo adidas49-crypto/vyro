@@ -1,0 +1,7 @@
+vcrypto.js bundles (unmodified, minified; secp256k1 precomputed table left out):
+- elliptic (MIT) — Copyright Fedor Indutny, 2014
+- bn.js (MIT) — Copyright Fedor Indutny, 2015
+- hash.js, hmac-drbg, minimalistic-assert, minimalistic-crypto-utils, brorand, inherits (MIT / ISC)
+- js-sha256 (MIT) — Copyright 2014-2023 Chen, Yi-Cyuan
+Each is used under its own licence (MIT: permission is hereby granted, free of charge, to any person obtaining a copy of this
+software ..., to deal in the Software without restriction ... THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND).

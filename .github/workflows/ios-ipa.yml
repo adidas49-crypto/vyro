@@ -1,0 +1,61 @@
+name: VYRO iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios-ipa.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Project
+        working-directory: ios
+        run: |
+          xcodegen generate
+          pod install --repo-update
+      - name: Build for iPhone (unsigned)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/VYRO.app Payload/
+          zip -qry VYRO.ipa Payload
+          ls -la VYRO.ipa
+      - name: Build for the simulator and take screenshots
+        working-directory: ios
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO build | tail -20
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone 15 \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "device $DEV"
+          xcrun simctl boot "$DEV"; sleep 20
+          xcrun simctl install "$DEV" simbuild/Build/Products/Debug-iphonesimulator/VYRO.app
+          xcrun simctl launch "$DEV" com.mhs.vyro
+          mkdir -p shots
+          sleep 25; xcrun simctl io "$DEV" screenshot shots/sim-1.png
+          sleep 20; xcrun simctl io "$DEV" screenshot shots/sim-2.png
+          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "VYRO"' --style compact > shots/log.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vyro-ios
+          path: |
+            ios/VYRO.ipa
+            ios/shots/
+      - name: Publish the app file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ios >/dev/null 2>&1 || gh release create ios --title "VYRO for iPhone" --notes "VYRO for iPhone and iPad (unsigned: install with Sideloadly or AltStore)."
+          gh release upload ios ios/VYRO.ipa --clobber

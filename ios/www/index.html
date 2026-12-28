@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>VYRO IPTV</title>
+<link rel="stylesheet" href="style.css" id="mainCss">
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+<object id="av" type="application/avplayer"></object>
+<video id="vid" playsinline></video>
+
+<div id="backdrop">
+  <div class="bd" id="bdA"></div><div class="bd" id="bdB"></div>
+  <div class="bd-shade"></div>
+</div>
+
+<!-- Logo intro -->
+<div id="intro"></div>
+
+<!-- Welcome / account -->
+<div id="auth" class="layer" data-zone="auth"></div>
+
+<!-- Provider sign-in -->
+<div id="setup" class="layer vs" data-zone="setup" data-top="40">
+  <div class="setup-box">
+    <img class="logo-v" src="logo_v.png" alt="VYRO IPTV">
+    <p class="lead" data-t="Sign in with the details your IPTV provider gave you."></p>
+    <div class="tabs">
+      <div class="tab f" id="tabP" data-t="Get it from my phone"></div>
+      <div class="tab f sel" id="tabX" data-t="Xtream Codes"></div>
+      <div class="tab f" id="tabM" data-t="M3U playlist link"></div>
+      <div class="tab f" id="tabSkip" data-t="Skip - use Free TV only"></div>
+    </div>
+    <div id="formX">
+      <label data-t="Server address"></label><input class="f" id="inServer" type="text" placeholder="http://example.com:8080" autocomplete="off" dir="ltr">
+      <label data-t="Username"></label><input class="f" id="inUser" type="text" autocomplete="off" dir="ltr">
+      <label data-t="Password"></label><div class="pwrap"><input class="f" id="inPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"><div class="pwshow f" id="pwShowPass" data-for="inPass" data-t="Show"></div></div>
+    </div>
+    <div id="formP" style="display:none">
+      <div class="pairbox"><div class="pstep" data-t="1. On your phone, open VYRO &rarr; Settings &rarr; Send provider to a TV"></div>
+        <div class="pstep" data-t="2. Enter this code:"></div><div class="pcode" id="pairCode">&middot;&middot;&middot;&middot;-&middot;&middot;&middot;&middot;</div>
+        <div class="pstep small" id="pairMsg" data-t="Waiting for your phone&hellip;"></div>
+        <div class="pstep small" data-t="Tip: signing in to your VYRO account also brings your provider automatically."></div></div>
+    </div>
+    <div id="formM" style="display:none">
+      <label data-t="Playlist URL (.m3u / .m3u8)"></label><div class="pwrap"><input class="f" id="inM3u" type="password" placeholder="http://example.com/get.php?..." autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr"><div class="pwshow f" id="pwShowM3u" data-for="inM3u" data-t="Show"></div></div>
+    </div>
+    <div class="btn f primary" id="btnConnect" data-t="Connect"></div>
+    <div class="err" id="setupErr"></div>
+    <p class="note" data-t="Your login stays on this TV only."></p>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loading" class="layer">
+  <img class="logo-v" src="logo_v.png" alt="VYRO IPTV">
+  <div class="spin"></div>
+  <div id="loadMsg"></div>
+</div>
+
+<!-- Profiles -->
+<div id="profiles" class="layer" data-zone="profiles"></div>
+
+<!-- Main app -->
+<div id="app" class="layer">
+  <div id="nav" data-zone="nav"></div>
+  <div id="view" class="vs" data-zone="view" data-top="160"></div>
+  <div id="bnav" data-zone="bnav"></div>
+</div>
+
+<!-- Detail -->
+<div id="modal" class="layer vs" data-zone="modal" data-top="60"></div>
+
+<!-- Google sign-in -->
+<div id="gsign" class="layer" data-zone="gsign"></div>
+
+<!-- Player overlay -->
+<div id="subs"></div>
+<div id="osd">
+  <div class="osd-top"><div class="osd-live" id="osdLive"></div><div class="osd-clock" id="osdClock"></div></div>
+  <div class="osd-center"><div class="spin" id="osdSpin"></div><div class="osd-err" id="osdErr"></div><div class="osd-pause" id="osdPause">&#10073;&#10073;</div></div>
+  <div class="osd-bot">
+    <div class="osd-row"><div class="osd-logo" id="osdLogo"></div><div><div class="osd-title" id="osdTitle"></div><div class="osd-sub" id="osdSub"></div></div></div>
+    <div class="osd-bar" id="osdBarWrap"><i id="osdBar"></i></div>
+    <div class="osd-time" id="osdTime"></div>
+    <div class="osd-hint" id="osdHint"></div>
+    <div class="touchbar" id="touchbar"></div>
+  </div>
+</div>
+<div id="pmenu"></div>
+<div id="multi" class="layer" data-zone="multi"></div>
+
+<div id="yt"><iframe id="ytf" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+</div>
+<div id="sheet" class="layer" data-zone="sheet"></div>
+<div id="toast"></div>
+<script src="boot.js"></script>
+</body>
+</html>
