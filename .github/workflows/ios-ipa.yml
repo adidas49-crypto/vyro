@@ -1,6 +1,10 @@
 name: VYRO iPhone app
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac to build on
+        default: macos-15-intel
   push:
     branches: [main]
     paths: ['ios/**', '.github/workflows/ios-ipa.yml']
@@ -8,7 +12,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
