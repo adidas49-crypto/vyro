@@ -34,6 +34,7 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/VYRO.app Payload/
           zip -qry VYRO.ipa Payload
           ls -la VYRO.ipa
+          unzip -l VYRO.ipa | grep -iE "Frameworks/|ios-shim|www/index.html" | head -20
       - name: Build for the simulator and take screenshots
         working-directory: ios
         continue-on-error: true
@@ -42,7 +43,7 @@ jobs:
           xcodebuild -workspace VYRO.xcworkspace -scheme VYRO -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
             CODE_SIGNING_ALLOWED=NO build | tail -20
-          DEV=$(xcrun simctl list devices available | grep -E "iPhone 15 \(" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          DEV=$(xcrun simctl list devices available | grep -E "^ +iPhone [0-9]+ \(" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/' || true)
           echo "device $DEV"
           xcrun simctl boot "$DEV"; sleep 20
           xcrun simctl install "$DEV" simbuild/Build/Products/Debug-iphonesimulator/VYRO.app
@@ -51,6 +52,15 @@ jobs:
           sleep 25; xcrun simctl io "$DEV" screenshot shots/sim-1.png
           sleep 20; xcrun simctl io "$DEV" screenshot shots/sim-2.png
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "VYRO"' --style compact > shots/log.txt 2>&1 || true
+      - name: Keep the screenshots in the repo (branch ios-shots)
+        if: always()
+        working-directory: ios
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b ios-shots && git add -A
+          git -c user.name=vyro-bot -c user.email=bot@vyro commit -qm "simulator screenshots ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-shots
       - uses: actions/upload-artifact@v4
         with:
           name: vyro-ios
