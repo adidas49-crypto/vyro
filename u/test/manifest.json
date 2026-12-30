@@ -1,10 +1,10 @@
 {
   "app": "vyro",
   "ch": "test",
-  "seq": 9302,
-  "v": "7.22.2",
+  "seq": 9400,
+  "v": "7.23.0",
   "shell": 8700,
-  "at": "2026-12-28T18:28:02.000Z",
+  "at": "2026-12-30T20:19:51.000Z",
   "files": {
     "qrcode.js": {
       "h": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
@@ -23,16 +23,16 @@
       "n": 1871
     },
     "i18n.js": {
-      "h": "71f10bb56f0807a4544b85b19f2829f2fe34d3fb26019bff7073968e8b4781fd",
-      "n": 179487
+      "h": "9fb48ca4420737689f30ef8b77ff00a0d5306798c0d7c6efd015212e2fb646c7",
+      "n": 180013
     },
     "sources.js": {
       "h": "694a200576b289e97048696d01b27be2370d0fe051e8da8e7674cd83f93c6752",
       "n": 3219
     },
     "app.js": {
-      "h": "0043141637c6e76361ae87df36257794d4bfe8b3f158c95e0101499d6e9688b4",
-      "n": 1501698
+      "h": "e4e104b76f9f5a929ec43840f7ad97873e045994143505c77927688986e45043",
+      "n": 1514918
     },
     "style.css": {
       "h": "5b1e5123f3ac56ed6df614877d372e473d5545e49f19c92e3b700f7b5c32f5fb",
@@ -93,8 +93,11 @@
       "n": 24185
     }
   },
-  "notify": [],
-  "note": "iPhone app: sign in with Google like on Android phones.",
+  "notify": [
+    "tv",
+    "phone"
+  ],
+  "note": "Better on bad connections: films come back at the same place after a drop, a cut film is no longer marked as watched, and Auto picks the version that suits your speed.",
   "apk": {
     "vc": 107,
     "file": "VYRO-107.apk",
